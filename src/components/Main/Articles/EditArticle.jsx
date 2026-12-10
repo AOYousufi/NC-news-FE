@@ -6,8 +6,10 @@ import {
   fetchManagedArticle,
   updateArticleContent,
 } from "../../../api/api";
+import { countLabel, formatDateTime, humanize } from "../../../utils/format";
 import Error from "../../UI/error";
 import Loading from "../../UI/Loading";
+import SectionHeader from "../../UI/SectionHeader";
 import ArticleEditorForm from "./ArticleEditorForm";
 
 function EditArticle() {
@@ -62,15 +64,11 @@ function EditArticle() {
 
   if (article.author !== loggedUser.username) {
     return (
-      <section className="mx-auto flex min-h-[55vh] max-w-3xl items-center justify-center px-4 py-12">
-        <div className="w-full rounded-3xl border border-amber-200 bg-white p-8 text-center shadow-sm">
-          <h1 className="text-3xl font-black text-slate-950">
-            You cannot edit this article
-          </h1>
-          <Link
-            to="/articles"
-            className="mt-6 inline-block rounded-xl bg-slate-900 px-5 py-3 font-bold text-white"
-          >
+      <section className="page py-16">
+        <div className="max-w-measure">
+          <h1 className="font-serif text-3xl font-bold">You cannot edit this article</h1>
+          <p className="mt-3 text-ink-soft">Only the author can change a story.</p>
+          <Link to="/articles" className="btn btn-primary mt-6">
             Back to articles
           </Link>
         </div>
@@ -101,57 +99,52 @@ function EditArticle() {
   return (
     <>
       <ArticleEditorForm
-      initialValues={initialValues}
-      initialStatus={article.status || "published"}
-      autosaveKey={"article:" + article.article_id}
-      heading={article.status === "draft" ? "Continue your draft" : "Edit your story"}
-      description="Update the story privately or publish it when you are happy with the result."
-      onSubmit={handleUpdate}
-      isSubmitting={isSubmitting}
-      serverError={saveError}
-    />
+        initialValues={initialValues}
+        initialStatus={article.status || "published"}
+        autosaveKey={"article:" + article.article_id}
+        heading={article.status === "draft" ? "Continue your draft" : "Edit your story"}
+        description="Keep it as a private draft or publish it when you are happy with it."
+        onSubmit={handleUpdate}
+        isSubmitting={isSubmitting}
+        serverError={saveError}
+      />
 
-      <section className="mx-auto max-w-5xl px-4 pb-12 sm:px-6">
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <p className="text-sm font-black uppercase tracking-[0.16em] text-indigo-600">
-                History
-              </p>
-              <h2 className="mt-1 text-2xl font-black text-slate-950">
-                Previous versions
-              </h2>
-            </div>
-            <span className="text-sm font-bold text-slate-600">
-              {revisions.length} {revisions.length === 1 ? "revision" : "revisions"}
-            </span>
-          </div>
+      <section aria-labelledby="revisions-heading" className="page pb-12">
+        <div className="max-w-3xl">
+          <SectionHeader id="revisions-heading" title="Previous versions">
+            <span className="meta">{countLabel(revisions.length, "revision")}</span>
+          </SectionHeader>
 
           {revisions.length ? (
-            <div className="mt-5 space-y-3">
+            <ul>
               {revisions.map((revision, index) => (
-                <details
-                  key={revision.revision_id}
-                  className="rounded-2xl border border-slate-200 bg-slate-50 p-4"
-                >
-                  <summary className="cursor-pointer font-black text-slate-900">
-                    Version {revisions.length - index} ·{" "}
-                    {new Date(revision.created_at).toLocaleString()}
-                  </summary>
-                  <div className="mt-4 grid gap-3 text-sm text-slate-600">
-                    <p><strong>Title:</strong> {revision.title}</p>
-                    <p><strong>Topic:</strong> {revision.topic}</p>
-                    <p><strong>Status:</strong> {revision.status}</p>
-                    <p className="whitespace-pre-line leading-6">
-                      <strong>Body:</strong> {revision.body}
-                    </p>
-                  </div>
-                </details>
+                <li key={revision.revision_id} className="border-b border-rule">
+                  <details className="py-3">
+                    <summary className="cursor-pointer text-sm font-semibold">
+                      Version {revisions.length - index}
+                      <span className="meta ml-2 font-normal">
+                        {formatDateTime(revision.created_at)}
+                      </span>
+                    </summary>
+                    <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-[6rem_1fr]">
+                      <dt className="text-ink-muted">Title</dt>
+                      <dd>{revision.title}</dd>
+                      <dt className="text-ink-muted">Topic</dt>
+                      <dd>{humanize(revision.topic)}</dd>
+                      <dt className="text-ink-muted">Status</dt>
+                      <dd>{humanize(revision.status)}</dd>
+                      <dt className="text-ink-muted">Body</dt>
+                      <dd className="whitespace-pre-line font-serif leading-relaxed">
+                        {revision.body}
+                      </dd>
+                    </dl>
+                  </details>
+                </li>
               ))}
-            </div>
+            </ul>
           ) : (
-            <p className="mt-5 text-sm text-slate-500">
-              No previous versions yet. The first edit will create one.
+            <p className="py-4 text-sm text-ink-soft">
+              No previous versions yet. Saving an edit creates one.
             </p>
           )}
         </div>

@@ -1,17 +1,19 @@
+import { useEffect, useId, useState } from "react";
 import { Link } from "react-router-dom";
-import { useEffect, useState } from "react";
 import {
   addArticleToCollection,
   fetchCollections,
 } from "../../api/api";
+import Notice from "./Notice";
 
 function CollectionPicker({ articleId }) {
   const [collections, setCollections] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [addingId, setAddingId] = useState(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const panelId = useId();
 
   useEffect(() => {
     if (!isOpen || collections.length) return;
@@ -39,70 +41,76 @@ function CollectionPicker({ articleId }) {
   };
 
   return (
-    <div className="relative">
+    <>
       <button
         type="button"
+        aria-expanded={isOpen}
+        aria-controls={panelId}
         onClick={() => {
           setIsOpen((current) => !current);
           setMessage("");
           setError("");
         }}
-        className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-black text-slate-700 transition hover:border-indigo-300 hover:text-indigo-700"
+        className="btn btn-secondary btn-sm"
       >
-        + Add to collection
+        Add to collection
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 z-30 mt-2 w-72 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
-          <p className="font-black text-slate-950">Choose a collection</p>
-          <p className="mt-1 text-xs leading-5 text-slate-500">
-            Adding the same story twice is safe—it will only appear once.
+        <div
+          id={panelId}
+          className="order-last mt-1 basis-full rounded border border-rule bg-shade p-4 sm:max-w-md"
+        >
+          <p className="font-semibold">Choose a collection</p>
+          <p className="meta mt-1">
+            Adding a story twice is safe; it is only listed once.
           </p>
 
           {isLoading ? (
-            <p className="mt-4 text-sm text-slate-500">Loading lists...</p>
+            <p className="meta mt-4">Loading your collections…</p>
           ) : collections.length ? (
-            <div className="mt-4 space-y-2">
+            <ul className="mt-3 divide-y divide-rule border-y border-rule">
               {collections.map((collection) => (
-                <button
-                  key={collection.collection_id}
-                  type="button"
-                  onClick={() => add(collection)}
-                  disabled={addingId === collection.collection_id}
-                  className="flex w-full items-center justify-between rounded-xl border border-slate-200 px-3 py-2.5 text-left text-sm transition hover:border-indigo-300 hover:bg-indigo-50 disabled:opacity-60"
-                >
-                  <span className="min-w-0">
-                    <span className="block truncate font-black text-slate-900">
-                      {collection.name}
+                <li key={collection.collection_id}>
+                  <button
+                    type="button"
+                    onClick={() => add(collection)}
+                    disabled={addingId === collection.collection_id}
+                    className="flex w-full items-center justify-between gap-3 px-1 py-2.5 text-left text-sm hover:bg-paper disabled:opacity-60"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold">
+                        {collection.name}
+                      </span>
+                      <span className="meta">
+                        {collection.article_count}{" "}
+                        {Number(collection.article_count) === 1 ? "article" : "articles"}
+                      </span>
                     </span>
-                    <span className="text-xs text-slate-600">
-                      {collection.article_count} articles
-                    </span>
-                  </span>
-                  <span className="text-indigo-600">＋</span>
-                </button>
+                    <span className="text-link">Add</span>
+                  </button>
+                </li>
               ))}
-            </div>
+            </ul>
           ) : (
-            <Link
-              to="/collections"
-              className="mt-4 block rounded-xl bg-slate-900 px-4 py-2.5 text-center text-sm font-black text-white"
-            >
-              Create a collection
-            </Link>
+            <p className="mt-3 text-sm">
+              You have no collections yet.{" "}
+              <Link to="/collections" className="link">
+                Create one
+              </Link>
+              .
+            </p>
           )}
 
           {message && (
-            <p className="mt-3 text-xs font-bold text-emerald-700">{message}</p>
-          )}
-          {error && (
-            <p role="alert" className="mt-3 text-xs font-bold text-rose-700">
-              {error}
+            <p role="status" className="mt-3 text-sm font-semibold text-agree">
+              {message}
             </p>
           )}
+          {error && <Notice className="mt-3">{error}</Notice>}
         </div>
       )}
-    </div>
+    </>
   );
 }
 

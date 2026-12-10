@@ -26,10 +26,16 @@ function App() {
   return (
     <UserProvider>
       <Router>
-        <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+        <div className="flex min-h-screen flex-col">
+          <a
+            href="#main-content"
+            className="sr-only z-50 bg-paper px-4 py-2 font-semibold focus:not-sr-only focus:absolute focus:left-4 focus:top-4"
+          >
+            Skip to content
+          </a>
           <NavBar />
 
-          <main className="flex-1">
+          <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/dashboard" element={<Dashboard />} />

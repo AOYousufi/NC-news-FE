@@ -313,7 +313,7 @@ test("generates profile avatars locally without a third-party request", async ({
 
   await page.getByLabel("Username").fill("local_avatar_user");
   await page.getByLabel("Display name").fill("Local Avatar");
-  await page.getByRole("button", { name: "✨ Surprise me" }).click();
+  await page.getByRole("button", { name: "Generate avatar" }).click();
 
   const avatarInput = page.getByLabel("Or paste an image URL");
   await expect(avatarInput).toHaveValue(/^data:image\/svg\+xml/);
@@ -352,16 +352,23 @@ test("saves and switches article votes without refreshing", async ({ page }) => 
 
   await page.goto("/articles/42");
 
-  await page.getByRole("button", { name: "☆ Save" }).click();
-  await expect(page.getByRole("button", { name: "★ Saved" })).toBeVisible();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Saved", exact: true })
+  ).toHaveAttribute("aria-pressed", "true");
   expect(state.saved).toBe(true);
 
-  await page.getByRole("button", { name: "Agree", exact: true }).click();
-  await expect(page.getByRole("button", { name: "✓ Agreed", exact: true })).toBeVisible();
+  const agree = page.getByRole("button", { name: "Agree", exact: true });
+  const disagree = page.getByRole("button", { name: "Disagree", exact: true });
 
-  await page.getByRole("button", { name: "Disagree", exact: true }).click();
-  await expect(page.getByRole("button", { name: "✓ Disagreed", exact: true })).toBeVisible();
-  expect(state.vote).toBe(-1);
+  await agree.click();
+  await expect(agree).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => state.vote).toBe(1);
+
+  await disagree.click();
+  await expect(disagree).toHaveAttribute("aria-pressed", "true");
+  await expect(agree).toHaveAttribute("aria-pressed", "false");
+  await expect.poll(() => state.vote).toBe(-1);
 });
 
 test("switches article reactions without refreshing", async ({ page }) => {
@@ -395,8 +402,10 @@ test("follows a writer from their public profile", async ({ page }) => {
 
   await page.goto("/users/writer");
 
-  await page.getByRole("button", { name: "+ Follow" }).click();
-  await expect(page.getByRole("button", { name: "✓ Following" })).toBeVisible();
+  await page.getByRole("button", { name: "Follow", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Following", exact: true })
+  ).toHaveAttribute("aria-pressed", "true");
   expect(state.following).toBe(true);
 });
 

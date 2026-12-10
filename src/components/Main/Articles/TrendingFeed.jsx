@@ -4,7 +4,11 @@ import {
   fetchTrendingArticles,
   fetchTrendingTopics,
 } from "../../../api/api";
+import { countLabel, humanize } from "../../../utils/format";
+import EmptyState from "../../UI/EmptyState";
 import Loading from "../../UI/Loading";
+import Notice from "../../UI/Notice";
+import PageHeader from "../../UI/PageHeader";
 import ArticleCard from "./ArticleCard";
 
 function TrendingFeed() {
@@ -26,61 +30,71 @@ function TrendingFeed() {
   if (isLoading) return <Loading />;
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <div className="overflow-hidden rounded-[2rem] bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-950 px-6 py-9 text-white shadow-xl sm:px-10">
-        <p className="text-sm font-black uppercase tracking-[0.2em] text-amber-300">
-          Hot now
-        </p>
-        <h1 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl">
-          Trending on NC News
-        </h1>
-        <p className="mt-3 max-w-2xl leading-7 text-slate-300">
-          Ranked from votes, discussion and freshness—not a third-party
-          recommendation service.
-        </p>
-      </div>
+    <section className="page py-8">
+      <PageHeader
+        title="Trending"
+        description="Stories ranked by votes, discussion and how recently they were published."
+      />
 
-      {error && (
-        <p role="alert" className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-          {error}
-        </p>
-      )}
+      {error && <Notice className="mt-6">{error}</Notice>}
 
-      {topics.length > 0 && (
-        <div className="mt-7">
-          <p className="text-sm font-black uppercase tracking-[0.16em] text-indigo-600">
-            Trending topics
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {topics.map((topic) => (
-              <Link
-                key={topic.slug}
-                to={"/articles/topics/" + topic.slug}
-                className="rounded-full border border-slate-200 bg-white px-3.5 py-2 text-sm font-black text-slate-700 transition hover:border-indigo-300 hover:text-indigo-700"
-              >
-                {topic.slug}
-                <span className="ml-2 text-xs font-semibold text-slate-600">
-                  {topic.article_count} stories · {topic.comment_count} comments
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
+      <div className="mt-6 grid gap-12 lg:grid-cols-[2fr_1fr]">
+        <section aria-labelledby="trending-stories">
+          <h2 id="trending-stories" className="section-title">
+            Most active stories
+          </h2>
+          {articles.length ? (
+            <ol>
+              {articles.map((article, index) => (
+                <li key={article.article_id}>
+                  <ArticleCard
+                    article={article}
+                    rank={index + 1}
+                    headingLevel={3}
+                  />
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <EmptyState className="mt-4" title="Nothing is trending yet">
+              Stories appear here once members start voting and commenting.
+            </EmptyState>
+          )}
+        </section>
 
-      <div className="mt-8 grid gap-5">
-        {articles.length ? (
-          articles.map((article) => (
-            <ArticleCard
-              key={article.article_id}
-              {...article}
-              img_url={article.article_img_url}
-            />
-          ))
-        ) : (
-          <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
-            No trending stories yet.
-          </div>
+        {topics.length > 0 && (
+          <aside aria-labelledby="trending-topics">
+            <h2 id="trending-topics" className="section-title">
+              Busiest topics
+            </h2>
+            <ol className="mt-1">
+              {topics.map((topic, index) => (
+                <li
+                  key={topic.slug}
+                  className="flex gap-3 border-b border-rule py-3"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="w-5 font-serif font-bold text-ink-muted tabular-nums"
+                  >
+                    {index + 1}
+                  </span>
+                  <span>
+                    <Link
+                      to={"/articles/topics/" + topic.slug}
+                      className="font-semibold hover:underline"
+                    >
+                      {humanize(topic.slug)}
+                    </Link>
+                    <span className="meta block">
+                      {countLabel(topic.article_count, "story", "stories")} ·{" "}
+                      {countLabel(topic.comment_count, "comment")}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </aside>
         )}
       </div>
     </section>

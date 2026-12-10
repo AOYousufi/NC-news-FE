@@ -2,8 +2,9 @@ import { useContext, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { UserContext } from "../../../Context/userContext";
 import { fetchArticles } from "../../api/api";
-import Avatar from "../UI/Avatar";
 import AvatarPicker from "../UI/AvatarPicker";
+import Notice from "../UI/Notice";
+import PageHeader from "../UI/PageHeader";
 
 function UserProfile() {
   const { loggedUser, isAuthLoading, updateProfile } = useContext(UserContext);
@@ -80,153 +81,108 @@ function UserProfile() {
     }
   };
 
+  const clearStatus = () => {
+    setError("");
+    setMessage("");
+  };
+
   return (
-    <section className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-      <div className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-xl shadow-slate-200/40">
-        <div className="bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-950 px-6 py-10 text-white sm:px-10">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-            <Avatar
-              user={{ ...loggedUser, name, avatar_url: avatarUrl }}
-              size="lg"
-              className="border-4 border-white/15 shadow-xl"
-            />
-            <div>
-              <p className="text-sm font-bold uppercase tracking-[0.18em] text-indigo-200">
-                Your profile
-              </p>
-              <h1 className="mt-2 text-4xl font-black">{name || loggedUser.name}</h1>
-              <p className="mt-1 text-slate-300">@{loggedUser.username}</p>
-              {bio && (
-                <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">
-                  {bio}
-                </p>
-              )}
-              <Link
-                to={"/users/" + loggedUser.username}
-                className="mt-4 inline-block rounded-lg text-sm font-bold text-indigo-200 underline decoration-white/20 underline-offset-4 hover:text-white"
-              >
-                View public profile →
-              </Link>
-            </div>
+    <section className="page py-8">
+      <PageHeader
+        title="Your profile"
+        description="Your username is fixed. Your name, bio, picture and featured story appear on your public profile."
+        actions={
+          <>
+            <Link to={"/users/" + loggedUser.username} className="btn btn-secondary">
+              View public profile
+            </Link>
+            <Link to="/settings" className="btn btn-quiet">
+              Account settings
+            </Link>
+          </>
+        }
+      />
+
+      <form className="mt-8 grid max-w-2xl gap-6" onSubmit={handleSubmit}>
+        <label className="label">
+          Display name
+          <input
+            value={name}
+            onChange={(event) => {
+              setName(event.target.value);
+              clearStatus();
+            }}
+            autoComplete="name"
+            className="field mt-1"
+          />
+        </label>
+
+        <div>
+          <div className="flex items-baseline justify-between">
+            <label htmlFor="profile-bio" className="label">
+              Bio
+            </label>
+            <span className="meta" aria-live="polite">
+              {bio.length}/500
+            </span>
           </div>
+          <textarea
+            id="profile-bio"
+            value={bio}
+            onChange={(event) => {
+              setBio(event.target.value);
+              clearStatus();
+            }}
+            rows={4}
+            maxLength={500}
+            placeholder="What do you write about?"
+            className="field mt-1 resize-y leading-7"
+          />
         </div>
 
-        <form className="grid gap-6 p-6 sm:p-10" onSubmit={handleSubmit}>
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <h2 className="text-2xl font-black text-slate-950">
-                Personalise your profile
-              </h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-                Your username stays fixed. Your bio and featured story help
-                visitors understand what you write about.
-              </p>
-            </div>
-
-            <Link
-              to="/settings"
-              className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 transition hover:border-indigo-300 hover:text-indigo-700"
-            >
-              Security settings
-            </Link>
-          </div>
-
-          <label>
-            <span className="text-sm font-bold text-slate-800">Display name</span>
-            <input
-              value={name}
-              onChange={(event) => {
-                setName(event.target.value);
-                setError("");
-                setMessage("");
-              }}
-              autoComplete="name"
-              className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-950 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
-            />
+        <div>
+          <label htmlFor="profile-featured" className="label">
+            Featured story
           </label>
+          <select
+            id="profile-featured"
+            value={pinnedArticleId}
+            onChange={(event) => setPinnedArticleId(event.target.value)}
+            aria-describedby="profile-featured-hint"
+            className="field mt-1"
+          >
+            <option value="">No featured story</option>
+            {ownArticles.map((article) => (
+              <option key={article.article_id} value={article.article_id}>
+                {article.title}
+              </option>
+            ))}
+          </select>
+          <p id="profile-featured-hint" className="hint mt-1">
+            Only your own published stories can be featured.
+          </p>
+        </div>
 
-          <label>
-            <span className="flex items-center justify-between text-sm font-bold text-slate-800">
-              Bio
-              <span className="font-medium text-slate-600">{bio.length}/500</span>
-            </span>
-            <textarea
-              value={bio}
-              onChange={(event) => {
-                setBio(event.target.value);
-                setError("");
-                setMessage("");
-              }}
-              rows={4}
-              maxLength={500}
-              placeholder="What do you write about?"
-              className="mt-2 w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 leading-7 text-slate-950 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
-            />
-          </label>
+        <AvatarPicker
+          value={avatarUrl}
+          onChange={(nextAvatar) => {
+            setAvatarUrl(nextAvatar);
+            clearStatus();
+          }}
+          name={name}
+          username={loggedUser.username}
+          disabled={isSaving}
+        />
 
-          <label>
-            <span className="text-sm font-bold text-slate-800">
-              Featured story
-            </span>
-            <select
-              value={pinnedArticleId}
-              onChange={(event) => setPinnedArticleId(event.target.value)}
-              className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-950 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
-            >
-              <option value="">No featured story</option>
-              {ownArticles.map((article) => (
-                <option key={article.article_id} value={article.article_id}>
-                  {article.title}
-                </option>
-              ))}
-            </select>
-            <span className="mt-2 block text-xs leading-5 text-slate-500">
-              Only your own published stories can be pinned.
-            </span>
-          </label>
+        {message && <Notice tone="success">{message}</Notice>}
+        {error && <Notice>{error}</Notice>}
 
-          <AvatarPicker
-            value={avatarUrl}
-            onChange={(nextAvatar) => {
-              setAvatarUrl(nextAvatar);
-              setError("");
-              setMessage("");
-            }}
-            name={name}
-            username={loggedUser.username}
-            disabled={isSaving}
-          />
-
-          <div aria-live="polite">
-            {message && (
-              <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
-                {message}
-              </p>
-            )}
-            {error && (
-              <p
-                role="alert"
-                className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
-              >
-                {error}
-              </p>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="submit"
-              disabled={isSaving}
-              className="rounded-xl bg-indigo-600 px-5 py-3 font-black text-white shadow-md shadow-indigo-200 transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {isSaving ? "Saving changes..." : "Save changes"}
-            </button>
-            <p className="text-xs leading-5 text-slate-500">
-              Changes appear on your public profile straight away.
-            </p>
-          </div>
-        </form>
-      </div>
+        <div className="border-t border-rule pt-5">
+          <button type="submit" disabled={isSaving} className="btn btn-primary">
+            {isSaving ? "Saving…" : "Save profile"}
+          </button>
+        </div>
+      </form>
     </section>
   );
 }

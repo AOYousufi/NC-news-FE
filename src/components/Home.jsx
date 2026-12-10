@@ -1,215 +1,311 @@
-import { useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { UserContext } from "../../Context/userContext";
 import {
+  fetchArticle,
   fetchArticles,
   fetchTrendingArticles,
   fetchTrendingTopics,
 } from "../api/api";
+import { countLabel, humanize } from "../utils/format";
+import ArticleCard from "./Main/Articles/ArticleCard";
+import EmptyState from "./UI/EmptyState";
+import Loading from "./UI/Loading";
+import MetaLine from "./UI/MetaLine";
+import SectionHeader from "./UI/SectionHeader";
 
-function StoryPreview({ article }) {
+function standfirst(body = "") {
+  const firstParagraph = body.trim().split(/\n\s*\n/)[0] || "";
+  if (firstParagraph.length <= 220) return firstParagraph;
   return (
-    <Link
-      to={"/articles/" + article.article_id}
-      className="group block rounded-2xl border border-white/10 bg-white/5 p-4 transition hover:border-white/20 hover:bg-white/10"
-    >
-      <div className="flex gap-4">
-        <img
-          src={article.article_img_url}
-          alt=""
-          className="h-20 w-24 shrink-0 rounded-xl object-cover"
-        />
-        <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-wide text-indigo-300">
-            {article.topic}
-          </p>
-          <h3 className="mt-1 line-clamp-2 font-black leading-snug text-white group-hover:text-indigo-200">
-            {article.title}
-          </h3>
-          <p className="mt-2 text-xs text-slate-400">
-            {article.votes} votes · {article.comment_count} comments
-          </p>
-        </div>
-      </div>
-    </Link>
+    firstParagraph
+      .slice(0, 220)
+      .replace(/\s+\S*$/, "")
+      .replace(/[\s.,;:!?]+$/, "") + "…"
+  );
+}
+
+function StoryMeta({ story }) {
+  return (
+    <MetaLine
+      className="mt-2"
+      items={[
+        <Link
+          key="topic"
+          to={"/articles/topics/" + story.topic}
+          className="font-semibold text-link hover:underline"
+        >
+          {humanize(story.topic)}
+        </Link>,
+        "By " + story.author,
+        countLabel(story.comment_count, "comment"),
+      ]}
+    />
+  );
+}
+
+function LeadStory({ story, summary }) {
+  const storyPath = "/articles/" + story.article_id;
+
+  return (
+    <article className="md:col-span-2 lg:col-span-1">
+      {story.article_img_url && (
+        <Link to={storyPath} tabIndex={-1} aria-hidden="true">
+          <img
+            src={story.article_img_url}
+            alt=""
+            width="760"
+            height="507"
+            className="aspect-[3/2] w-full bg-shade object-cover"
+          />
+        </Link>
+      )}
+      <h3 className="mt-4 font-serif text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl lg:leading-[1.08]">
+        <Link
+          to={storyPath}
+          className="decoration-2 underline-offset-4 hover:underline"
+        >
+          {story.title}
+        </Link>
+      </h3>
+      {summary && (
+        <p className="mt-3 max-w-measure font-serif text-lg leading-relaxed text-ink-soft">
+          {summary}
+        </p>
+      )}
+      <StoryMeta story={story} />
+    </article>
+  );
+}
+
+function SecondaryStory({ story }) {
+  const storyPath = "/articles/" + story.article_id;
+
+  return (
+    <article className="border-t border-rule pt-4 first:border-t-0 first:pt-0">
+      {story.article_img_url && (
+        <Link
+          to={storyPath}
+          tabIndex={-1}
+          aria-hidden="true"
+          className="hidden sm:block"
+        >
+          <img
+            src={story.article_img_url}
+            alt=""
+            loading="lazy"
+            width="360"
+            height="240"
+            className="aspect-[3/2] w-full bg-shade object-cover"
+          />
+        </Link>
+      )}
+      <h3 className="font-serif text-xl font-semibold leading-snug sm:mt-3">
+        <Link
+          to={storyPath}
+          className="underline-offset-4 hover:underline"
+        >
+          {story.title}
+        </Link>
+      </h3>
+      <StoryMeta story={story} />
+    </article>
   );
 }
 
 function Home() {
   const { loggedUser } = useContext(UserContext);
+  const [topStories, setTopStories] = useState([]);
   const [latest, setLatest] = useState([]);
-  const [trending, setTrending] = useState([]);
-  const [trendingTopics, setTrendingTopics] = useState([]);
+  const [topics, setTopics] = useState([]);
+  const [mostDiscussed, setMostDiscussed] = useState([]);
+  const [leadSummary, setLeadSummary] = useState("");
+  const [status, setStatus] = useState("loading");
+  const requestRef = useRef(0);
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    const request = ++requestRef.current;
+    setStatus("loading");
+    setLeadSummary("");
+
     Promise.allSettled([
-      fetchArticles({ sort_by: "created_at", order: "desc", limit: 3 }),
-      fetchTrendingArticles({ limit: 3 }),
-      fetchTrendingTopics({ limit: 6 }),
-    ]).then(([latestResult, trendingResult, topicResult]) => {
-      if (latestResult.status === "fulfilled") {
-        setLatest(latestResult.value);
-      }
-      if (trendingResult.status === "fulfilled") {
-        setTrending(trendingResult.value);
-      }
-      if (topicResult.status === "fulfilled") {
-        setTrendingTopics(topicResult.value);
+      fetchTrendingArticles({ limit: 5 }),
+      fetchArticles({ sort_by: "created_at", order: "desc", limit: 14 }),
+      fetchTrendingTopics({ limit: 8 }),
+      fetchArticles({ sort_by: "comment_count", order: "desc", limit: 10 }),
+    ]).then(([trendingResult, latestResult, topicResult, discussedResult]) => {
+      if (request !== requestRef.current) return;
+      const trending =
+        trendingResult.status === "fulfilled" ? trendingResult.value : [];
+      const recent = latestResult.status === "fulfilled" ? latestResult.value : [];
+      const top = trending.length ? trending : recent.slice(0, 5);
+      const topIds = new Set(top.map((story) => story.article_id));
+
+      setTopStories(top);
+      setLatest(recent.filter((story) => !topIds.has(story.article_id)).slice(0, 8));
+      setTopics(topicResult.status === "fulfilled" ? topicResult.value : []);
+      setMostDiscussed(
+        discussedResult.status === "fulfilled"
+          ? discussedResult.value
+              .filter((story) => !topIds.has(story.article_id))
+              .slice(0, 5)
+          : []
+      );
+      setStatus(top.length || recent.length ? "ready" : "failed");
+
+      if (top[0]) {
+        fetchArticle(top[0].article_id)
+          .then((article) => {
+            if (request === requestRef.current) setLeadSummary(standfirst(article.body));
+          })
+          .catch(() => {});
       }
     });
   }, []);
 
-  const previewStories = trending.length ? trending : latest;
+  useEffect(() => {
+    load();
+    return () => {
+      requestRef.current += 1;
+    };
+  }, [load]);
+
+  if (status === "loading") return <Loading />;
+
+  if (status === "failed") {
+    return (
+      <div className="page py-12">
+        <h1 className="sr-only">NC News</h1>
+        <EmptyState
+          title="Stories could not be loaded"
+          action={
+            <button type="button" onClick={load} className="btn btn-primary">
+              Try again
+            </button>
+          }
+        >
+          The news service did not respond. It can take a few seconds to wake
+          up after a quiet period.
+        </EmptyState>
+      </div>
+    );
+  }
+
+  const [lead, ...secondary] = topStories;
 
   return (
-    <>
-      <section className="relative overflow-hidden bg-slate-950 text-white">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(79,70,229,0.38),_transparent_36%),radial-gradient(circle_at_bottom_left,_rgba(14,165,233,0.22),_transparent_32%)]" />
+    <div className="page pt-8">
+      <h1 className="sr-only">NC News front page</h1>
 
-        <div className="relative mx-auto grid min-h-[72vh] max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1.1fr_0.9fr]">
-          <div>
-            <p className="mb-4 text-sm font-bold uppercase tracking-[0.22em] text-indigo-300">
-              Community news, without the noise
-            </p>
-            <h1 className="max-w-3xl text-5xl font-black leading-tight tracking-tight sm:text-6xl">
-              Read what matters. Follow the people and topics you care about.
-            </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">
-              Explore stories, see what is trending and build a personalised
-              feed from writers and topics—all powered by NC News itself.
-            </p>
-
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                to="/articles"
-                className="rounded-xl bg-white px-5 py-3 font-bold text-slate-950 transition hover:bg-slate-100"
-              >
-                Explore stories
-              </Link>
-              <Link
-                to="/trending"
-                className="rounded-xl border border-amber-300/30 bg-amber-300/10 px-5 py-3 font-bold text-amber-100 transition hover:bg-amber-300/15"
-              >
-                See what&apos;s hot
-              </Link>
-              <Link
-                to={loggedUser ? "/following" : "/signup"}
-                className="rounded-xl border border-white/20 px-5 py-3 font-bold text-white transition hover:bg-white/10"
-              >
-                {loggedUser ? "Open your feed" : "Join the community"}
-              </Link>
-            </div>
+      <section aria-labelledby="top-stories-heading">
+        <h2 id="top-stories-heading" className="section-title">
+          Top stories
+        </h2>
+        <div className="mt-5 grid gap-8 md:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">
+          {lead && <LeadStory story={lead} summary={leadSummary} />}
+          <div className="space-y-4 border-t border-rule pt-4 md:border-t-0 md:pt-0">
+            {secondary.slice(0, 2).map((story) => (
+              <SecondaryStory key={story.article_id} story={story} />
+            ))}
           </div>
-
-          <div className="rounded-3xl border border-white/10 bg-white/5 p-5 shadow-2xl shadow-indigo-950/30 backdrop-blur">
-            <div className="mb-4 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-300">
-                  Hot now
-                </p>
-                <h2 className="mt-1 text-xl font-black">Worth a read</h2>
-              </div>
-              <Link
-                to="/trending"
-                className="text-sm font-bold text-slate-300 hover:text-white"
-              >
-                See all
-              </Link>
-            </div>
-
-            <div className="space-y-3">
-              {previewStories.length ? (
-                previewStories.map((article) => (
-                  <StoryPreview key={article.article_id} article={article} />
-                ))
-              ) : (
-                <div className="rounded-2xl border border-white/10 p-5 text-sm text-slate-400">
-                  Stories will appear here once the API is available.
-                </div>
-              )}
-            </div>
+          <div className="space-y-4 border-t border-rule pt-4 md:border-t-0 md:pt-0">
+            {secondary.slice(2, 4).map((story) => (
+              <SecondaryStory key={story.article_id} story={story} />
+            ))}
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-sm font-black uppercase tracking-[0.16em] text-indigo-600">
-              Explore the conversation
-            </p>
-            <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-950">
-              Trending topics
-            </h2>
-          </div>
-          <Link to="/trending" className="text-sm font-black text-indigo-600">
-            Open trending →
-          </Link>
-        </div>
+      <div className="mt-14 grid gap-12 lg:grid-cols-[2fr_1fr]">
+        <section aria-labelledby="latest-heading">
+          <SectionHeader id="latest-heading" title="Latest">
+            <Link to="/articles" className="link text-sm">
+              All stories
+            </Link>
+          </SectionHeader>
+          {latest.map((article) => (
+            <ArticleCard key={article.article_id} article={article} headingLevel={3} />
+          ))}
+        </section>
 
-        <div className="mt-5 flex flex-wrap gap-3">
-          {trendingTopics.length ? (
-            trendingTopics.map((topic) => (
-              <Link
-                key={topic.slug}
-                to={"/articles/topics/" + topic.slug}
-                className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm transition hover:border-indigo-300 hover:shadow-md"
-              >
-                <span className="font-black text-slate-950">{topic.slug}</span>
-                <span className="ml-3 text-xs font-semibold text-slate-600">
-                  {topic.article_count} stories · {topic.comment_count} comments
-                </span>
-              </Link>
-            ))
-          ) : (
-            <p className="text-sm text-slate-500">Topics will appear here as the community grows.</p>
+        <aside className="space-y-10">
+          {mostDiscussed.length > 0 && (
+            <section aria-labelledby="discussed-heading">
+              <h2 id="discussed-heading" className="section-title">
+                Most discussed
+              </h2>
+              <ol className="mt-1">
+                {mostDiscussed.map((story, index) => (
+                  <li key={story.article_id} className="flex gap-3 border-b border-rule py-3">
+                    <span
+                      aria-hidden="true"
+                      className="w-6 shrink-0 font-serif text-2xl font-bold leading-none text-ink-muted tabular-nums"
+                    >
+                      {index + 1}
+                    </span>
+                    <span>
+                      <Link
+                        to={"/articles/" + story.article_id}
+                        className="font-serif font-semibold leading-snug hover:underline"
+                      >
+                        {story.title}
+                      </Link>
+                      <span className="meta block">
+                        {countLabel(story.comment_count, "comment")}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </section>
           )}
-        </div>
-      </section>
 
-      <section className="mx-auto max-w-6xl px-4 pb-14 sm:px-6">
-        <div className="grid gap-5 md:grid-cols-3">
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-            <p className="text-sm font-bold uppercase tracking-[0.16em] text-indigo-600">
-              Discover
-            </p>
-            <h2 className="mt-3 text-2xl font-black text-slate-950">
-              Hot ranking
-            </h2>
-            <p className="mt-3 leading-7 text-slate-500">
-              Trending stories blend votes, discussion and freshness rather
-              than relying on an external recommendation API.
-            </p>
-          </div>
+          {topics.length > 0 && (
+            <section aria-labelledby="topics-heading">
+              <h2 id="topics-heading" className="section-title">
+                Topics
+              </h2>
+              <ul className="mt-1">
+                {topics.map((topic) => (
+                  <li key={topic.slug} className="border-b border-rule py-3">
+                    <Link
+                      to={"/articles/topics/" + topic.slug}
+                      className="font-semibold hover:underline"
+                    >
+                      {humanize(topic.slug)}
+                    </Link>
+                    <p className="meta mt-0.5">
+                      {countLabel(topic.article_count, "story", "stories")} ·{" "}
+                      {countLabel(topic.comment_count, "comment")}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-            <p className="text-sm font-bold uppercase tracking-[0.16em] text-indigo-600">
-              Personalise
-            </p>
-            <h2 className="mt-3 text-2xl font-black text-slate-950">
-              Follow writers and topics
-            </h2>
-            <p className="mt-3 leading-7 text-slate-500">
-              Build a feed around the people and subjects you actually want to
-              read.
-            </p>
-          </div>
-
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-            <p className="text-sm font-bold uppercase tracking-[0.16em] text-indigo-600">
-              Participate
-            </p>
-            <h2 className="mt-3 text-2xl font-black text-slate-950">
-              Publish and discuss
-            </h2>
-            <p className="mt-3 leading-7 text-slate-500">
-              Draft stories, publish them, reply in threads and keep ownership
-              enforced by the backend.
-            </p>
-          </div>
-        </div>
-      </section>
-    </>
+          {!loggedUser && (
+            <section aria-labelledby="join-heading" className="bg-shade p-5">
+              <h2 id="join-heading" className="font-serif text-lg font-bold">
+                Join the discussion
+              </h2>
+              <p className="mt-2 text-sm text-ink-soft">
+                Members vote on stories, reply in comment threads, follow writers
+                and topics, and publish their own articles.
+              </p>
+              <div className="mt-4 flex gap-2">
+                <Link to="/signup" className="btn btn-primary btn-sm">
+                  Create an account
+                </Link>
+                <Link to="/login" className="btn btn-secondary btn-sm">
+                  Log in
+                </Link>
+              </div>
+            </section>
+          )}
+        </aside>
+      </div>
+    </div>
   );
 }
 

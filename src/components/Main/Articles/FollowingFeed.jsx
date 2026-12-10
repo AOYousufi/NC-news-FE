@@ -5,7 +5,11 @@ import {
   fetchFollowedTopics,
   fetchFollowingFeed,
 } from "../../../api/api";
+import { humanize } from "../../../utils/format";
+import EmptyState from "../../UI/EmptyState";
 import Loading from "../../UI/Loading";
+import Notice from "../../UI/Notice";
+import PageHeader from "../../UI/PageHeader";
 import ArticleCard from "./ArticleCard";
 
 function FollowingFeed() {
@@ -38,70 +42,54 @@ function FollowingFeed() {
   if (!loggedUser) return null;
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <div className="border-b border-slate-200 pb-7">
-        <p className="text-sm font-black uppercase tracking-[0.18em] text-emerald-700">
-          Personalised
-        </p>
-        <h1 className="mt-2 text-4xl font-black tracking-tight text-slate-950">
-          Following feed
-        </h1>
-        <p className="mt-2 max-w-2xl text-slate-500">
-          Fresh stories from the writers and topics you chose to follow.
-        </p>
-
+    <section className="page py-8">
+      <PageHeader
+        title="Following"
+        description="New stories from the writers and topics you follow."
+      >
         {topics.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-2">
-            {topics.map((topic) => (
-              <Link
-                key={topic.slug}
-                to={"/articles/topics/" + topic.slug}
-                className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-black text-emerald-700"
-              >
-                #{topic.slug}
-              </Link>
+          <p className="meta mt-4">
+            Topics you follow:{" "}
+            {topics.map((topic, index) => (
+              <span key={topic.slug}>
+                {index > 0 && ", "}
+                <Link
+                  to={"/articles/topics/" + topic.slug}
+                  className="font-semibold text-link hover:underline"
+                >
+                  {humanize(topic.slug)}
+                </Link>
+              </span>
             ))}
-          </div>
+          </p>
         )}
-      </div>
+      </PageHeader>
 
-      {error && (
-        <p role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-800">
-          {error}
-        </p>
-      )}
+      {error && <Notice className="mt-6">{error}</Notice>}
 
       {articles.length ? (
-        <div className="mt-7 grid gap-5">
+        <div className="max-w-4xl">
           {articles.map((article) => (
-            <ArticleCard
-              key={article.article_id}
-              {...article}
-              img_url={article.article_img_url}
-            />
+            <ArticleCard key={article.article_id} article={article} />
           ))}
         </div>
       ) : (
-        <div className="mt-8 rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <h2 className="text-xl font-black text-slate-900">Your feed is quiet</h2>
-          <p className="mt-2 text-slate-500">
-            Follow writers or topics and their published stories will show up here.
-          </p>
-          <div className="mt-5 flex flex-wrap justify-center gap-2">
-            <Link
-              to="/users"
-              className="rounded-xl bg-indigo-600 px-5 py-3 font-black text-white"
-            >
-              Explore community
-            </Link>
-            <Link
-              to="/trending"
-              className="rounded-xl border border-slate-300 bg-white px-5 py-3 font-black text-slate-700"
-            >
-              Discover topics
-            </Link>
-          </div>
-        </div>
+        <EmptyState
+          className="mt-8"
+          title="Your feed is empty"
+          action={
+            <>
+              <Link to="/users" className="btn btn-primary">
+                Find writers
+              </Link>
+              <Link to="/trending" className="btn btn-secondary">
+                See trending topics
+              </Link>
+            </>
+          }
+        >
+          Follow writers or topics and their new stories will be collected here.
+        </EmptyState>
       )}
     </section>
   );

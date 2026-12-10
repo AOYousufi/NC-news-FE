@@ -1,8 +1,172 @@
-import { useContext, useEffect, useState } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { useContext, useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { UserContext } from "../../../Context/userContext";
 import { fetchNotificationCount } from "../../api/api";
 import Avatar from "../UI/Avatar";
+import Icon from "../UI/Icon";
+import SectionNav from "./SectionNav";
+
+function todayLabel() {
+  return new Date().toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function accountLinks(user) {
+  const links = [
+    ["/dashboard", "Dashboard"],
+    ["/userProfile", "Your profile"],
+    ["/collections", "Collections"],
+    ["/settings", "Account settings"],
+  ];
+
+  if (user.role === "moderator") links.push(["/moderation", "Moderation"]);
+  return links;
+}
+
+function AccountMenu({ user, onLogout }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef(null);
+  const buttonRef = useRef(null);
+  const location = useLocation();
+
+  useEffect(() => {
+    setIsOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const closeOnOutsideClick = (event) => {
+      if (!containerRef.current?.contains(event.target)) setIsOpen(false);
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("mousedown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("mousedown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [isOpen]);
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls="account-menu"
+        onClick={() => setIsOpen((current) => !current)}
+        className="flex min-h-10 items-center gap-2 rounded px-1.5 text-sm font-semibold text-white hover:bg-white/10"
+      >
+        <Avatar user={user} size="sm" decorative />
+        <span aria-hidden="true" className="hidden max-w-[10rem] truncate lg:inline">
+          {user.username}
+        </span>
+        <span className="sr-only">Account menu</span>
+        <Icon name="chevronDown" className="h-4 w-4" />
+      </button>
+
+      {isOpen && (
+        <div
+          id="account-menu"
+          className="popover right-0 w-56 p-0 text-ink"
+        >
+          <p className="border-b border-rule px-4 py-3 text-sm">
+            Signed in as <span className="font-semibold">{user.username}</span>
+          </p>
+          <ul className="py-1">
+            {accountLinks(user).map(([to, label]) => (
+              <li key={to}>
+                <Link
+                  to={to}
+                  className="block px-4 py-2 text-sm hover:bg-shade"
+                >
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="border-t border-rule py-1">
+            <button
+              type="button"
+              onClick={onLogout}
+              className="block w-full px-4 py-2 text-left text-sm hover:bg-shade"
+            >
+              Log out
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MobilePanel({ user, onLogout }) {
+  const linkClass = ({ isActive }) =>
+    "block border-b border-white/15 py-3 text-base " +
+    (isActive ? "font-semibold text-white" : "text-white/85 hover:text-white");
+
+  const links = [
+    ["/articles", "Latest"],
+    ["/trending", "Trending"],
+    ["/users", "Community"],
+  ];
+
+  if (user) {
+    links.push(
+      ["/following", "Following"],
+      ["/articles/new", "Write an article"],
+      ["/notifications", "Notifications"],
+      ...accountLinks(user)
+    );
+  }
+
+  return (
+    <div id="mobile-navigation" className="pb-4 md:hidden">
+      <ul>
+        {links.map(([to, label]) => (
+          <li key={to}>
+            <NavLink to={to} end className={linkClass}>
+              {label}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+
+      {user ? (
+        <button
+          type="button"
+          onClick={onLogout}
+          className="btn mt-4 w-full border border-white/40 text-white hover:bg-white/10"
+        >
+          Log out
+        </button>
+      ) : (
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <Link
+            to="/login"
+            className="btn border border-white/40 text-white hover:bg-white/10"
+          >
+            Log in
+          </Link>
+          <Link to="/signup" className="btn bg-white text-brand hover:bg-brand-tint">
+            Sign up
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function NavBar() {
   const { loggedUser, isAuthLoading, logout } = useContext(UserContext);
@@ -48,202 +212,94 @@ function NavBar() {
     navigate("/");
   };
 
-  const linkClass = ({ isActive }) =>
-    "rounded-lg px-3 py-2 text-sm font-semibold transition " +
-    (isActive
-      ? "bg-slate-900 text-white"
-      : "text-slate-600 hover:bg-slate-100 hover:text-slate-950");
-
-  const mobileLinkClass = ({ isActive }) =>
-    "block rounded-xl px-4 py-3 text-sm font-bold transition " +
-    (isActive
-      ? "bg-slate-900 text-white"
-      : "text-slate-700 hover:bg-slate-100");
-
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <nav
-        className="mx-auto max-w-6xl px-4 py-3 sm:px-6"
-        aria-label="Primary navigation"
-      >
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2">
-            <NavLink
-              to="/"
-              className="shrink-0 text-lg font-black tracking-tight text-slate-950"
-            >
-              NC<span className="text-indigo-600">News</span>
-            </NavLink>
-
-            <div className="hidden items-center gap-1 md:flex">
-              <NavLink to="/articles" className={linkClass}>
-                Articles
-              </NavLink>
-              <NavLink to="/trending" className={linkClass}>
-                Trending
-              </NavLink>
-              <NavLink to="/users" className={linkClass}>
-                Community
-              </NavLink>
-
-              {loggedUser && (
-                <>
-                  <NavLink to="/following" className={linkClass}>
-                    Following
-                  </NavLink>
-                  <NavLink to="/dashboard" className={linkClass}>
-                    Dashboard
-                  </NavLink>
-                  <NavLink to="/collections" className={linkClass}>
-                    Collections
-                  </NavLink>
-                  {loggedUser.role === "moderator" && (
-                    <NavLink to="/moderation" className={linkClass}>
-                      Moderate
-                    </NavLink>
-                  )}
-                  <NavLink
-                    to="/articles/new"
-                    className="rounded-lg bg-indigo-50 px-3 py-2 text-sm font-black text-indigo-700 transition hover:bg-indigo-100"
-                  >
-                    + Write
-                  </NavLink>
-                </>
-              )}
-            </div>
-          </div>
-
-          {!isAuthLoading && (
-            <div className="flex shrink-0 items-center gap-2">
-              {loggedUser ? (
-                <>
-                  <NavLink
-                    to="/notifications"
-                    aria-label={
-                      unreadCount
-                        ? unreadCount + " unread notifications"
-                        : "Notifications"
-                    }
-                    className="relative rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-black text-slate-700 transition hover:bg-slate-50"
-                  >
-                    <span aria-hidden="true">🔔</span>
-                    {unreadCount > 0 && (
-                      <span className="absolute -right-1.5 -top-1.5 min-w-5 rounded-full bg-indigo-600 px-1.5 py-0.5 text-center text-[10px] font-black leading-4 text-white">
-                        {unreadCount > 99 ? "99+" : unreadCount}
-                      </span>
-                    )}
-                  </NavLink>
-
-                  <NavLink
-                    to="/userProfile"
-                    className="hidden items-center gap-2 rounded-xl px-2 py-1.5 text-sm font-bold text-slate-700 transition hover:bg-slate-100 sm:flex"
-                  >
-                    <Avatar user={loggedUser} size="sm" />
-                    <span className="hidden lg:inline">{loggedUser.username}</span>
-                  </NavLink>
-
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="hidden rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 md:inline-flex"
-                  >
-                    Log out
-                  </button>
-                </>
-              ) : (
-                <div className="hidden items-center gap-2 sm:flex">
-                  <NavLink to="/login" className={linkClass}>
-                    Log in
-                  </NavLink>
-                  <NavLink
-                    to="/signup"
-                    className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700"
-                  >
-                    Sign up
-                  </NavLink>
-                </div>
-              )}
-
-              <button
-                type="button"
-                aria-expanded={isMenuOpen}
-                aria-controls="mobile-navigation"
-                aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-                onClick={() => setIsMenuOpen((current) => !current)}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-slate-300 bg-white text-xl font-black text-slate-700 transition hover:bg-slate-50 md:hidden"
+    <header>
+      <div className="on-dark bg-brand text-white">
+        <nav className="page" aria-label="Primary navigation">
+          <div className="flex h-16 items-center justify-between gap-4">
+            <div className="flex min-w-0 items-baseline gap-5">
+              <Link
+                to="/"
+                className="shrink-0 font-serif text-[1.75rem] font-bold leading-none tracking-tight"
               >
-                <span aria-hidden="true">{isMenuOpen ? "×" : "☰"}</span>
-              </button>
+                NC News
+              </Link>
+              <p className="hidden truncate text-sm text-white/75 lg:block">
+                {todayLabel()}
+              </p>
             </div>
-          )}
-        </div>
 
-        {!isAuthLoading && isMenuOpen && (
-          <div
-            id="mobile-navigation"
-            className="mt-3 border-t border-slate-200 pt-3 md:hidden"
-          >
-            <div className="grid gap-1">
-              <NavLink to="/articles" className={mobileLinkClass}>
-                Articles
-              </NavLink>
-              <NavLink to="/trending" className={mobileLinkClass}>
-                Trending
-              </NavLink>
-              <NavLink to="/users" className={mobileLinkClass}>
-                Community
-              </NavLink>
+            {!isAuthLoading && (
+              <div className="flex shrink-0 items-center gap-2">
+                {loggedUser ? (
+                  <>
+                    <Link
+                      to="/articles/new"
+                      className="btn btn-sm hidden border border-white/40 text-white hover:bg-white/10 md:inline-flex"
+                    >
+                      <Icon name="pen" className="h-4 w-4" />
+                      Write
+                    </Link>
+                    <Link
+                      to="/notifications"
+                      aria-label={
+                        unreadCount
+                          ? unreadCount + " unread notifications"
+                          : "Notifications"
+                      }
+                      className="relative inline-flex h-10 w-10 items-center justify-center rounded hover:bg-white/10"
+                    >
+                      <Icon name="bell" />
+                      {unreadCount > 0 && (
+                        <span className="absolute right-0.5 top-0.5 min-w-[1.125rem] rounded-full bg-white px-1 text-center text-[11px] font-bold leading-[1.125rem] text-brand">
+                          {unreadCount > 99 ? "99+" : unreadCount}
+                        </span>
+                      )}
+                    </Link>
+                    <div className="hidden md:block">
+                      <AccountMenu user={loggedUser} onLogout={handleLogout} />
+                    </div>
+                  </>
+                ) : (
+                  <div className="hidden items-center gap-1 md:flex">
+                    <Link
+                      to="/login"
+                      className="btn btn-sm text-white hover:bg-white/10"
+                    >
+                      Log in
+                    </Link>
+                    <Link
+                      to="/signup"
+                      className="btn btn-sm bg-white text-brand hover:bg-brand-tint"
+                    >
+                      Sign up
+                    </Link>
+                  </div>
+                )}
 
-              {loggedUser ? (
-                <>
-                  <NavLink to="/following" className={mobileLinkClass}>
-                    Following
-                  </NavLink>
-                  <NavLink to="/dashboard" className={mobileLinkClass}>
-                    Dashboard
-                  </NavLink>
-                  <NavLink to="/collections" className={mobileLinkClass}>
-                    Collections
-                  </NavLink>
-                  <NavLink to="/articles/new" className={mobileLinkClass}>
-                    Write article
-                  </NavLink>
-                  <NavLink to="/userProfile" className={mobileLinkClass}>
-                    Profile
-                  </NavLink>
-                  <NavLink to="/settings" className={mobileLinkClass}>
-                    Account settings
-                  </NavLink>
-                  {loggedUser.role === "moderator" && (
-                    <NavLink to="/moderation" className={mobileLinkClass}>
-                      Moderation
-                    </NavLink>
-                  )}
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="mt-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-left text-sm font-bold text-slate-700 transition hover:bg-slate-50"
-                  >
-                    Log out
-                  </button>
-                </>
-              ) : (
-                <>
-                  <NavLink to="/login" className={mobileLinkClass}>
-                    Log in
-                  </NavLink>
-                  <NavLink
-                    to="/signup"
-                    className="mt-1 block rounded-xl bg-indigo-600 px-4 py-3 text-sm font-black text-white transition hover:bg-indigo-700"
-                  >
-                    Sign up
-                  </NavLink>
-                </>
-              )}
-            </div>
+                <button
+                  type="button"
+                  aria-expanded={isMenuOpen}
+                  aria-controls="mobile-navigation"
+                  aria-label={
+                    isMenuOpen ? "Close navigation menu" : "Open navigation menu"
+                  }
+                  onClick={() => setIsMenuOpen((current) => !current)}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded hover:bg-white/10 md:hidden"
+                >
+                  <Icon name={isMenuOpen ? "close" : "menu"} />
+                </button>
+              </div>
+            )}
           </div>
-        )}
-      </nav>
+
+          {!isAuthLoading && isMenuOpen && (
+            <MobilePanel user={loggedUser} onLogout={handleLogout} />
+          )}
+        </nav>
+      </div>
+
+      <SectionNav showFollowing={Boolean(loggedUser)} />
     </header>
   );
 }

@@ -1,5 +1,8 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import { createTopic, fetchTopics } from "../../../api/api";
+import { humanize, readingMinutes } from "../../../utils/format";
+import Notice from "../../UI/Notice";
+import PageHeader from "../../UI/PageHeader";
 
 const EMPTY_ARTICLE = {
   title: "",
@@ -29,7 +32,6 @@ function ArticleEditorForm({
   const [isPreviewing, setIsPreviewing] = useState(false);
   const [autosaveMessage, setAutosaveMessage] = useState("");
   const [autosaveReady, setAutosaveReady] = useState(false);
-  const formHelpId = useId();
   const storageKey = "nc-news-editor:" + autosaveKey;
 
   useEffect(() => {
@@ -178,283 +180,216 @@ function ArticleEditorForm({
   };
 
   const visibleError = validationError || serverError || topicsError;
-  const draftLabel =
-    initialStatus === "draft" ? "Save draft" : "Move to drafts";
-  const publishLabel =
-    initialStatus === "draft" ? "Publish article" : "Save changes";
+  const isDraft = initialStatus === "draft";
+  const draftLabel = isDraft ? "Save draft" : "Move to drafts";
+  const publishLabel = isDraft ? "Publish article" : "Save changes";
 
   return (
-    <section className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-      <div className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-xl shadow-slate-200/50">
-        <div className="bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-950 px-6 py-9 text-white sm:px-10">
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-sm font-black uppercase tracking-[0.2em] text-indigo-200">
-              Publisher
-            </p>
-            <span
-              className={
-                "rounded-full px-2.5 py-1 text-xs font-black uppercase tracking-wide " +
-                (initialStatus === "draft"
-                  ? "bg-amber-400/15 text-amber-200"
-                  : "bg-emerald-400/15 text-emerald-200")
-              }
-            >
-              {initialStatus}
+    <section className="page py-8">
+      <PageHeader
+        title={heading}
+        description={description}
+        actions={
+          <p className="meta">
+            Status:{" "}
+            <span className="font-semibold text-ink">
+              {isDraft ? "Draft" : "Published"}
             </span>
-          </div>
-          <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">
-            {heading}
-          </h1>
-          <p id={formHelpId} className="mt-3 max-w-2xl leading-7 text-slate-300">
-            {description}
           </p>
+        }
+      />
+
+      <form onSubmit={handleSubmit} className="mt-8 grid max-w-3xl gap-6">
+        <div>
+          <div className="flex items-baseline justify-between">
+            <label htmlFor="article-title" className="label">
+              Article title
+            </label>
+            <span className="meta">{form.title.length}/300</span>
+          </div>
+          <input
+            id="article-title"
+            name="title"
+            value={form.title}
+            onChange={updateField}
+            maxLength={300}
+            className="field mt-1 font-serif text-xl font-semibold"
+          />
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          aria-describedby={formHelpId}
-          className="grid gap-7 p-6 sm:p-10"
-        >
-          <label className="block">
-            <span className="flex items-center justify-between gap-3 text-sm font-black text-slate-800">
-              Article title
-              <span className="font-medium text-slate-600">
-                {form.title.length}/300
-              </span>
-            </span>
-            <input
-              name="title"
-              value={form.title}
-              onChange={updateField}
-              maxLength={300}
-              placeholder="Give readers a reason to open the story"
-              className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-lg font-bold text-slate-950 outline-none transition placeholder:font-normal placeholder:text-slate-500 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
-            />
-          </label>
-
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <label className="min-w-0 flex-1">
-                <span className="text-sm font-black text-slate-800">Topic</span>
-                <select
-                  name="topic"
-                  value={form.topic}
-                  onChange={updateField}
-                  disabled={!topics.length}
-                  className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-slate-950 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 disabled:bg-slate-100"
-                >
-                  <option value="">
-                    {topics.length ? "Choose a topic" : "Loading topics..."}
-                  </option>
-                  {topics.map((topic) => (
-                    <option key={topic.slug} value={topic.slug}>
-                      {topic.slug}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setShowTopicCreator((current) => !current);
-                  setTopicCreateError("");
-                }}
-                className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-black text-indigo-700 transition hover:bg-indigo-100"
+        <div>
+          <div className="flex flex-wrap items-end gap-2">
+            <label className="label min-w-0 flex-1">
+              Topic
+              <select
+                name="topic"
+                value={form.topic}
+                onChange={updateField}
+                disabled={!topics.length}
+                className="field mt-1"
               >
-                {showTopicCreator ? "Cancel" : "+ New topic"}
-              </button>
-            </div>
-
-            {showTopicCreator && (
-              <div className="mt-4 grid gap-3 border-t border-slate-200 pt-4 sm:grid-cols-2">
-                <label>
-                  <span className="text-sm font-bold text-slate-700">
-                    Topic slug
-                  </span>
-                  <input
-                    value={topicDraft.slug}
-                    onChange={(event) =>
-                      setTopicDraft((current) => ({
-                        ...current,
-                        slug: event.target.value,
-                      }))
-                    }
-                    placeholder="e.g. technology"
-                    className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
-                  />
-                </label>
-
-                <label>
-                  <span className="text-sm font-bold text-slate-700">
-                    Description
-                  </span>
-                  <input
-                    value={topicDraft.description}
-                    onChange={(event) =>
-                      setTopicDraft((current) => ({
-                        ...current,
-                        description: event.target.value,
-                      }))
-                    }
-                    placeholder="What belongs in this topic?"
-                    className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
-                  />
-                </label>
-
-                {topicCreateError && (
-                  <p
-                    role="alert"
-                    className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 sm:col-span-2"
-                  >
-                    {topicCreateError}
-                  </p>
-                )}
-
-                <button
-                  type="button"
-                  onClick={handleCreateTopic}
-                  disabled={isCreatingTopic}
-                  className="w-fit rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-black text-white disabled:opacity-60 sm:col-span-2"
-                >
-                  {isCreatingTopic ? "Creating topic..." : "Create and select"}
-                </button>
-              </div>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/60 px-4 py-3">
-            <div>
-              <p className="text-sm font-black text-indigo-950">
-                Writing safety net
-              </p>
-              <p className="mt-1 text-xs text-indigo-700">
-                {autosaveMessage || "Your browser will keep a local recovery copy while you type."}
-              </p>
-            </div>
+                <option value="">
+                  {topics.length ? "Choose a topic" : "Loading topics…"}
+                </option>
+                {topics.map((topic) => (
+                  <option key={topic.slug} value={topic.slug}>
+                    {humanize(topic.slug)}
+                  </option>
+                ))}
+              </select>
+            </label>
             <button
               type="button"
-              onClick={() => setIsPreviewing((current) => !current)}
-              className="rounded-xl bg-white px-4 py-2 text-sm font-black text-indigo-700 shadow-sm transition hover:bg-indigo-50"
+              aria-expanded={showTopicCreator}
+              aria-controls="new-topic-panel"
+              onClick={() => {
+                setShowTopicCreator((current) => !current);
+                setTopicCreateError("");
+              }}
+              className="btn btn-secondary min-h-[2.875rem]"
             >
-              {isPreviewing ? "Back to editor" : "Preview article"}
+              {showTopicCreator ? "Cancel new topic" : "New topic"}
+            </button>
+          </div>
+
+          {showTopicCreator && (
+            <div id="new-topic-panel" className="mt-3 grid gap-4 bg-shade p-4 sm:grid-cols-2">
+              <label className="label">
+                Topic slug
+                <input
+                  value={topicDraft.slug}
+                  onChange={(event) =>
+                    setTopicDraft((current) => ({ ...current, slug: event.target.value }))
+                  }
+                  placeholder="e.g. science"
+                  className="field mt-1"
+                />
+              </label>
+              <label className="label">
+                Description
+                <input
+                  value={topicDraft.description}
+                  onChange={(event) =>
+                    setTopicDraft((current) => ({
+                      ...current,
+                      description: event.target.value,
+                    }))
+                  }
+                  className="field mt-1"
+                />
+              </label>
+              {topicCreateError && (
+                <Notice className="sm:col-span-2">{topicCreateError}</Notice>
+              )}
+              <button
+                type="button"
+                onClick={handleCreateTopic}
+                disabled={isCreatingTopic}
+                className="btn btn-primary btn-sm justify-self-start"
+              >
+                {isCreatingTopic ? "Creating topic…" : "Create and select topic"}
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            {isPreviewing ? (
+              <h2 className="label">Preview</h2>
+            ) : (
+              <label htmlFor="article-body" className="label">
+                Article body
+              </label>
+            )}
+            <button
+              type="button"
+              aria-pressed={isPreviewing}
+              onClick={() => setIsPreviewing((current) => !current)}
+              className="btn btn-quiet btn-sm"
+            >
+              {isPreviewing ? "Back to editing" : "Preview"}
             </button>
           </div>
 
           {isPreviewing ? (
-            <article className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <article className="mt-1 border border-rule p-5 sm:p-8">
               {form.article_img_url && (
                 <img
                   src={form.article_img_url}
                   alt=""
-                  className="max-h-[380px] w-full object-cover"
+                  className="mb-6 aspect-[16/9] w-full bg-shade object-cover"
                 />
               )}
-              <div className="p-6 sm:p-9">
-                <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-500">
-                  <span className="rounded-full bg-indigo-50 px-3 py-1 text-indigo-700">
-                    {form.topic || "topic"}
-                  </span>
-                  <span>
-                    {Math.max(
-                      1,
-                      Math.ceil(
-                        form.body.trim().split(/\s+/).filter(Boolean).length / 220
-                      )
-                    )}{" "}
-                    min read
-                  </span>
-                </div>
-                <h2 className="mt-5 text-3xl font-black leading-tight tracking-tight text-slate-950 sm:text-5xl">
-                  {form.title || "Your article title"}
-                </h2>
-                <p className="mt-7 whitespace-pre-line text-lg leading-8 text-slate-700">
-                  {form.body || "Your article preview will appear here as you write."}
-                </p>
-              </div>
+              <p className="meta">
+                {form.topic ? humanize(form.topic) : "No topic"} ·{" "}
+                {readingMinutes(form.body)} min read
+              </p>
+              <h3 className="mt-2 font-serif text-3xl font-bold leading-tight">
+                {form.title || "Untitled story"}
+              </h3>
+              <p className="mt-5 max-w-measure whitespace-pre-line font-serif text-lg leading-[1.7]">
+                {form.body || "Your article text will appear here."}
+              </p>
             </article>
           ) : (
-          <label className="block">
-            <span className="text-sm font-black text-slate-800">
-              Article body
-            </span>
             <textarea
+              id="article-body"
               name="body"
               value={form.body}
               onChange={updateField}
-              rows={12}
-              placeholder="Write the story here..."
-              className="mt-2 w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3.5 leading-7 text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
+              rows={16}
+              className="field mt-1 resize-y font-serif text-lg leading-[1.7]"
+            />
+          )}
+          <p className="meta mt-1" aria-live="polite">
+            {autosaveMessage || "A recovery copy is kept in this browser while you write."}
+          </p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-[1fr_12rem] sm:items-start">
+          <label className="label">
+            Cover image URL <span className="font-normal text-ink-muted">(optional)</span>
+            <input
+              name="article_img_url"
+              type="url"
+              value={form.article_img_url || ""}
+              onChange={updateField}
+              placeholder="https://example.com/story-image.jpg"
+              className="field mt-1"
             />
           </label>
+          {form.article_img_url && (
+            <img
+              src={form.article_img_url}
+              alt="Cover image preview"
+              className="aspect-[3/2] w-full bg-shade object-cover"
+            />
           )}
+        </div>
 
-          <div className="grid gap-5 lg:grid-cols-[1fr_260px] lg:items-end">
-            <label className="block">
-              <span className="text-sm font-black text-slate-800">
-                Cover image URL{" "}
-                <span className="font-medium text-slate-600">(optional)</span>
-              </span>
-              <input
-                name="article_img_url"
-                type="url"
-                value={form.article_img_url || ""}
-                onChange={updateField}
-                placeholder="https://example.com/story-image.jpg"
-                className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-slate-950 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
-              />
-            </label>
+        {visibleError && <Notice>{visibleError}</Notice>}
 
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
-              {form.article_img_url ? (
-                <img
-                  src={form.article_img_url}
-                  alt="Article cover preview"
-                  className="h-36 w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-36 items-center justify-center px-4 text-center text-sm font-semibold text-slate-400">
-                  Cover preview
-                </div>
-              )}
-            </div>
-          </div>
-
-          {visibleError && (
-            <p
-              role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
+        <div className="flex flex-col gap-4 border-t border-rule pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="hint max-w-md">
+            Drafts are private. Publishing adds the story to public feeds and
+            your profile.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => submitAs("draft")}
+              disabled={isSubmitting}
+              className="btn btn-secondary"
             >
-              {visibleError}
-            </p>
-          )}
-
-          <div className="flex flex-col gap-4 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
-            <p className="max-w-xl text-sm leading-6 text-slate-500">
-              Drafts are private. Publishing makes the story visible in public
-              feeds and on your profile.
-            </p>
-
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => submitAs("draft")}
-                disabled={isSubmitting}
-                className="rounded-xl border border-amber-300 bg-amber-50 px-5 py-3 font-black text-amber-800 transition hover:bg-amber-100 disabled:opacity-60"
-              >
-                {isSubmitting ? "Saving..." : draftLabel}
-              </button>
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="rounded-xl bg-indigo-600 px-6 py-3 font-black text-white shadow-md shadow-indigo-200 transition hover:bg-indigo-700 disabled:opacity-60"
-              >
-                {isSubmitting ? "Saving..." : publishLabel}
-              </button>
-            </div>
+              {isSubmitting ? "Saving…" : draftLabel}
+            </button>
+            <button type="submit" disabled={isSubmitting} className="btn btn-primary">
+              {isSubmitting ? "Saving…" : publishLabel}
+            </button>
           </div>
-        </form>
-      </div>
+        </div>
+      </form>
     </section>
   );
 }

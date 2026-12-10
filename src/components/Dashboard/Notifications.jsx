@@ -6,8 +6,12 @@ import {
   markAllNotificationsRead,
   markNotificationRead,
 } from "../../api/api";
+import { formatDateTime } from "../../utils/format";
 import Avatar from "../UI/Avatar";
+import EmptyState from "../UI/EmptyState";
 import Loading from "../UI/Loading";
+import Notice from "../UI/Notice";
+import PageHeader from "../UI/PageHeader";
 
 function Notifications() {
   const { loggedUser, isAuthLoading } = useContext(UserContext);
@@ -87,93 +91,87 @@ function Notifications() {
   };
 
   return (
-    <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-      <div className="flex flex-col gap-4 border-b border-slate-200 pb-7 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm font-black uppercase tracking-[0.18em] text-indigo-600">
-            Inbox
-          </p>
-          <h1 className="mt-2 text-4xl font-black tracking-tight text-slate-950">
-            Notifications
-          </h1>
-          <p className="mt-2 text-slate-500">
-            {unreadCount} unread {unreadCount === 1 ? "notification" : "notifications"}.
-          </p>
-        </div>
+    <section className="page py-8">
+      <PageHeader
+        title="Notifications"
+        description={
+          unreadCount
+            ? unreadCount + " unread " + (unreadCount === 1 ? "notification" : "notifications") + "."
+            : "You are all caught up."
+        }
+        actions={
+          unreadCount > 0 ? (
+            <button type="button" onClick={markAll} className="btn btn-secondary">
+              Mark all as read
+            </button>
+          ) : null
+        }
+      />
 
-        {unreadCount > 0 && (
-          <button
-            type="button"
-            onClick={markAll}
-            className="w-fit rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 transition hover:bg-slate-50"
-          >
-            Mark all as read
-          </button>
-        )}
-      </div>
+      {error && <Notice className="mt-6">{error}</Notice>}
 
-      {error && (
-        <p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-800">
-          {error}
-        </p>
+      {notifications.length ? (
+        <ul className="max-w-3xl">
+          {notifications.map((notification) => {
+            const isUnread = !notification.read_at;
+
+            return (
+              <li key={notification.notification_id} className="border-b border-rule">
+                <Link
+                  to={linkFor(notification)}
+                  onClick={() => markOne(notification)}
+                  className={
+                    "group flex gap-4 px-2 py-4 " +
+                    (isUnread ? "bg-brand-tint" : "")
+                  }
+                >
+                  <Avatar
+                    user={{
+                      username: notification.actor_username,
+                      name: notification.actor_name,
+                      avatar_url: notification.actor_avatar_url,
+                    }}
+                    size="sm"
+                    decorative
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm leading-6">
+                      {isUnread && <span className="sr-only">Unread: </span>}
+                      <span className="font-semibold">{notification.actor_name}</span>{" "}
+                      {labelFor(notification)}
+                    </span>
+                    {notification.article_title && (
+                      <span className="block truncate font-serif font-semibold group-hover:underline">
+                        {notification.article_title}
+                      </span>
+                    )}
+                    {notification.target_removed && (
+                      <span className="meta block">
+                        The original content was removed, so this opens their
+                        profile instead.
+                      </span>
+                    )}
+                    <span className="meta mt-1 block">
+                      {formatDateTime(notification.created_at)}
+                    </span>
+                  </span>
+                  {isUnread && (
+                    <span
+                      aria-hidden="true"
+                      className="mt-2 h-2 w-2 shrink-0 rounded-full bg-brand"
+                    />
+                  )}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <EmptyState className="mt-8" title="No notifications yet">
+          You will hear here when someone follows you, replies, mentions you or
+          votes on your stories.
+        </EmptyState>
       )}
-
-      <div className="mt-6 space-y-3">
-        {notifications.length ? (
-          notifications.map((notification) => (
-            <Link
-              key={notification.notification_id}
-              to={linkFor(notification)}
-              onClick={() => markOne(notification)}
-              className={
-                "flex gap-4 rounded-2xl border p-5 transition hover:border-indigo-200 hover:shadow-sm " +
-                (notification.read_at
-                  ? "border-slate-200 bg-white"
-                  : "border-indigo-200 bg-indigo-50/60")
-              }
-            >
-              <Avatar
-                user={{
-                  username: notification.actor_username,
-                  name: notification.actor_name,
-                  avatar_url: notification.actor_avatar_url,
-                }}
-              />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm leading-6 text-slate-700">
-                  <span className="font-black text-slate-950">
-                    {notification.actor_name}
-                  </span>{" "}
-                  {labelFor(notification)}
-                </p>
-                {notification.article_title && (
-                  <p className="mt-1 truncate text-sm font-bold text-indigo-700">
-                    {notification.article_title}
-                  </p>
-                )}
-                {notification.target_removed && (
-                  <p className="mt-1 text-xs font-semibold text-slate-600">
-                    Original content was removed. This opens the member profile instead.
-                  </p>
-                )}
-                <p className="mt-2 text-xs text-slate-600">
-                  {new Date(notification.created_at).toLocaleString()}
-                </p>
-              </div>
-              {!notification.read_at && (
-                <span
-                  aria-label="Unread"
-                  className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-indigo-600"
-                />
-              )}
-            </Link>
-          ))
-        ) : (
-          <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
-            Nothing new yet.
-          </div>
-        )}
-      </div>
     </section>
   );
 }

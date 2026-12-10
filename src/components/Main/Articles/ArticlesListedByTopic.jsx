@@ -4,13 +4,18 @@ import { UserContext } from "../../../../Context/userContext";
 import {
   fetchArticlesPage,
   fetchTopicFollowStatus,
+  fetchTopics,
   followTopic,
   unfollowTopic,
 } from "../../../api/api";
+import { humanize } from "../../../utils/format";
+import EmptyState from "../../UI/EmptyState";
 import Error from "../../UI/error";
 import Loading from "../../UI/Loading";
+import PageHeader from "../../UI/PageHeader";
+import Pagination from "../../UI/Pagination";
+import SortControls from "../../UI/SortControls";
 import ArticleCard from "./ArticleCard";
-import Topics from "./Topics";
 
 const PAGE_SIZE = 8;
 
@@ -23,6 +28,7 @@ function ListArticlesByTopic() {
   const [isLoading, setIsLoading] = useState(true);
   const [isFollowing, setIsFollowing] = useState(false);
   const [isFollowLoading, setIsFollowLoading] = useState(false);
+  const [description, setDescription] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
 
   const sortCriteria = searchParams.get("sort_by") || "created_at";
@@ -47,6 +53,23 @@ function ListArticlesByTopic() {
       .catch(setError)
       .finally(() => setIsLoading(false));
   }, [page, sortCriteria, sortOrder, topic]);
+
+  useEffect(() => {
+    let active = true;
+
+    fetchTopics()
+      .then((topics) => {
+        const match = topics.find((item) => item.slug === topic);
+        if (active) setDescription(match?.description || "");
+      })
+      .catch(() => {
+        if (active) setDescription("");
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [topic]);
 
   useEffect(() => {
     if (!loggedUser) {
@@ -107,131 +130,77 @@ function ListArticlesByTopic() {
 
   if (error) return <Error error={error} />;
 
-  const title = topic.charAt(0).toUpperCase() + topic.slice(1);
   const hasPrevious = pagination?.has_previous ?? page > 1;
   const hasNext = pagination?.has_next ?? false;
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <div className="flex flex-col gap-5 border-b border-slate-200 pb-7 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm font-bold uppercase tracking-[0.18em] text-indigo-600">
-            Topic
-          </p>
-          <h1 className="mt-2 text-4xl font-black tracking-tight text-slate-950">
-            {title}
-          </h1>
-          <p className="mt-2 text-slate-500">
-            Stories filed under {topic}. Follow this topic to mix new stories
-            into your personalised feed.
-          </p>
-        </div>
+    <section className="page py-8">
+      <PageHeader
+        title={humanize(topic)}
+        description={description || "Stories filed under " + topic + "."}
+        actions={
+          loggedUser ? (
+            <button
+              type="button"
+              onClick={toggleFollow}
+              disabled={isFollowLoading}
+              aria-pressed={isFollowing}
+              className="toggle min-h-10 px-4 text-sm"
+            >
+              {isFollowing ? "Following topic" : "Follow topic"}
+            </button>
+          ) : (
+            <Link to="/login" className="btn btn-secondary">
+              Log in to follow
+            </Link>
+          )
+        }
+      />
 
-        {loggedUser ? (
-          <button
-            type="button"
-            onClick={toggleFollow}
-            disabled={isFollowLoading}
-            aria-pressed={isFollowing}
-            className={
-              "w-fit rounded-xl px-5 py-3 text-sm font-black transition disabled:opacity-60 " +
-              (isFollowing
-                ? "border border-indigo-200 bg-indigo-50 text-indigo-700"
-                : "bg-indigo-600 text-white hover:bg-indigo-700")
-            }
-          >
-            {isFollowLoading
-              ? "Updating..."
-              : isFollowing
-                ? "✓ Following topic"
-                : "+ Follow topic"}
-          </button>
-        ) : (
-          <Link
-            to="/login"
-            className="w-fit rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-black text-slate-700"
-          >
-            Sign in to follow topic
-          </Link>
+      <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-b border-rule pb-6">
+        <SortControls sortBy={sortCriteria} order={sortOrder} onChange={changeSort} />
+        {pagination?.total_count !== undefined && (
+          <p className="meta">
+            {pagination.total_count}{" "}
+            {pagination.total_count === 1 ? "story" : "stories"}
+          </p>
         )}
       </div>
 
-      <div className="mt-6 space-y-4">
-        <Topics setError={setError} />
-
-        <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <label className="text-sm font-semibold text-slate-700">
-              Sort by
-              <select
-                value={sortCriteria}
-                onChange={(event) => changeSort("sort_by", event.target.value)}
-                className="ml-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500"
-              >
-                <option value="created_at">Date</option>
-                <option value="votes">Votes</option>
-                <option value="comment_count">Comments</option>
-              </select>
-            </label>
-
-            <label className="text-sm font-semibold text-slate-700">
-              Order
-              <select
-                value={sortOrder}
-                onChange={(event) => changeSort("order", event.target.value)}
-                className="ml-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500"
-              >
-                <option value="desc">Descending</option>
-                <option value="asc">Ascending</option>
-              </select>
-            </label>
-          </div>
-
-          <p className="text-sm font-semibold text-slate-600">Page {page}</p>
-        </div>
-      </div>
-
       {isLoading ? (
-        <Loading />
+        <Loading compact />
       ) : articles.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
-          No articles found on this page.
-        </div>
+        <EmptyState
+          className="mt-6"
+          title={hasPrevious ? "No stories on this page" : "No stories in this topic yet"}
+          action={
+            hasPrevious ? (
+              <button
+                type="button"
+                onClick={() => updateSearch({ p: page - 1 })}
+                className="btn btn-secondary"
+              >
+                Go back a page
+              </button>
+            ) : null
+          }
+        >
+          {hasPrevious ? null : "Published stories filed under " + topic + " will appear here."}
+        </EmptyState>
       ) : (
         <>
-          <div className="mt-8 grid gap-5">
+          <div className="max-w-4xl">
             {articles.map((article) => (
-              <ArticleCard
-                key={article.article_id}
-                {...article}
-                img_url={article.article_img_url}
-              />
+              <ArticleCard key={article.article_id} article={article} />
             ))}
           </div>
-
-          <div className="mt-8 flex items-center justify-between border-t border-slate-200 pt-6">
-            <button
-              type="button"
-              disabled={!hasPrevious}
-              onClick={() => updateSearch({ p: page - 1 })}
-              className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              ← Previous
-            </button>
-
-            <span className="text-sm font-semibold text-slate-500">
-              Page {page}
-            </span>
-
-            <button
-              type="button"
-              disabled={!hasNext}
-              onClick={() => updateSearch({ p: page + 1 })}
-              className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Next →
-            </button>
-          </div>
+          <Pagination
+            page={page}
+            totalPages={pagination?.total_pages}
+            hasPrevious={hasPrevious}
+            hasNext={hasNext}
+            onChange={(nextPage) => updateSearch({ p: nextPage })}
+          />
         </>
       )}
     </section>

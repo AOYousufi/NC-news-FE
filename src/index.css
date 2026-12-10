@@ -2,64 +2,159 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  font-family:
-    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    sans-serif;
-  color: #0f172a;
-  background: #f8fafc;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+@font-face {
+  font-family: "Source Sans 3";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./assets/fonts/source-sans-3-latin.woff2") format("woff2");
 }
 
-html {
-  scroll-behavior: smooth;
+@font-face {
+  font-family: "Source Serif 4";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./assets/fonts/source-serif-4-latin.woff2") format("woff2");
 }
 
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-  background:
-    radial-gradient(circle at top, rgba(224, 231, 255, 0.45), transparent 28rem),
-    #f8fafc;
-}
+@layer base {
+  :root {
+    --color-paper: #ffffff;
+    --color-shade: #f4f4f1;
+    --color-ink: #121212;
+    --color-ink-soft: #3b3b3b;
+    --color-ink-muted: #5e5e5e;
+    --color-rule: #dcdcd8;
+    --color-rule-strong: #8c8c87;
+    --color-brand: #0b2c4a;
+    --color-brand-hover: #163f66;
+    --color-brand-tint: #e8eef4;
+    --color-link: #0b4f80;
+    --color-agree: #1d6b3a;
+    --color-agree-tint: #e6f1ea;
+    --color-agree-ink: #14502b;
+    --color-disagree: #a3262a;
+    --color-disagree-hover: #861d21;
+    --color-disagree-tint: #f8e8e8;
+    --color-disagree-ink: #7a1c1f;
 
-button,
-input,
-textarea,
-select {
-  font: inherit;
-}
-
-button,
-a,
-input,
-textarea,
-select {
-  -webkit-tap-highlight-color: transparent;
-}
-
-:focus-visible {
-  outline: 3px solid #4f46e5;
-  outline-offset: 3px;
-}
-
-::selection {
-  background: #c7d2fe;
-  color: #1e1b4b;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+    color-scheme: light;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
   }
 
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply min-h-screen bg-paper font-sans text-base text-ink;
+    min-width: 320px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+  }
+
+  .on-dark :focus-visible {
+    outline-color: #ffffff;
+  }
+
+  ::selection {
+    background: #cfdeec;
+    color: var(--color-ink);
+  }
+
+  input[type="checkbox"] {
+    accent-color: var(--color-brand);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .page {
+    @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8;
+  }
+
+  .btn {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded px-4 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-sm {
+    @apply min-h-8 px-3 text-meta;
+  }
+
+  .btn-primary {
+    @apply bg-brand text-white hover:bg-brand-hover;
+  }
+
+  .btn-secondary {
+    @apply border border-rule-strong bg-paper text-ink hover:border-ink;
+  }
+
+  .btn-quiet {
+    @apply text-ink-soft hover:bg-shade hover:text-ink;
+  }
+
+  .btn-danger {
+    @apply bg-disagree text-white hover:bg-disagree-hover;
+  }
+
+  .field {
+    @apply block w-full rounded border border-rule-strong bg-paper px-3 py-2.5 text-base font-normal text-ink transition-colors placeholder:text-ink-muted focus:border-link disabled:cursor-not-allowed disabled:bg-shade;
+  }
+
+  .label {
+    @apply block text-sm font-semibold text-ink;
+  }
+
+  .hint {
+    @apply text-sm text-ink-muted;
+  }
+
+  .link {
+    @apply text-link underline decoration-1 underline-offset-2 hover:decoration-2;
+  }
+
+  .meta {
+    @apply text-meta text-ink-muted;
+  }
+
+  .section-title {
+    @apply border-t-2 border-ink pt-2 font-serif text-xl font-bold leading-tight text-ink;
+  }
+
+  .tab {
+    @apply -mb-px border-b-2 border-transparent px-1 pb-2 pt-1 text-sm font-semibold text-ink-muted transition-colors hover:text-ink aria-selected:border-ink aria-selected:text-ink aria-pressed:border-ink aria-pressed:text-ink;
+  }
+
+  .toggle {
+    @apply btn btn-sm border border-rule-strong bg-paper text-ink hover:border-ink aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-white;
+  }
+
+  .popover {
+    @apply absolute z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded border border-rule bg-paper p-4 shadow-menu;
   }
 }

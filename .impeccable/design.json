@@ -1,0 +1,473 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T10:06:47+00:00",
+  "title": "Design System: NC News",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#595959",
+          "#737373",
+          "#999999",
+          "#bfbfbf",
+          "#dedede",
+          "#f2f2f2"
+        ]
+      },
+      "shade": {
+        "role": "neutral",
+        "displayName": "Shade",
+        "canonical": "#f4f4f1",
+        "tonalRamp": [
+          "#292924",
+          "#45453a",
+          "#626250",
+          "#808066",
+          "#a4a48e",
+          "#c5c5ba",
+          "#e0e0dc",
+          "#f3f3f2"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#121212",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#595959",
+          "#737373",
+          "#999999",
+          "#bfbfbf",
+          "#dedede",
+          "#f2f2f2"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "#3b3b3b",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#595959",
+          "#737373",
+          "#999999",
+          "#bfbfbf",
+          "#dedede",
+          "#f2f2f2"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#5e5e5e",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#595959",
+          "#737373",
+          "#999999",
+          "#bfbfbf",
+          "#dedede",
+          "#f2f2f2"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#dcdcd8",
+        "tonalRamp": [
+          "#272725",
+          "#42423d",
+          "#5d5d55",
+          "#79796d",
+          "#9e9e94",
+          "#c2c2bd",
+          "#dfdfdd",
+          "#f3f3f2"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Strong Rule",
+        "canonical": "#8c8c87",
+        "tonalRamp": [
+          "#272726",
+          "#41413f",
+          "#5b5b58",
+          "#757570",
+          "#9b9b97",
+          "#c0c0be",
+          "#dededd",
+          "#f2f2f2"
+        ]
+      },
+      "brand": {
+        "role": "primary",
+        "displayName": "Masthead Navy",
+        "canonical": "#0b2c4a",
+        "tonalRamp": [
+          "#162737",
+          "#1f4161",
+          "#235c8f",
+          "#2377c3",
+          "#569cdc",
+          "#9ec1e0",
+          "#d0dfec",
+          "#eef2f7"
+        ]
+      },
+      "brand-hover": {
+        "role": "primary",
+        "displayName": "Hover Navy",
+        "canonical": "#163f66",
+        "tonalRamp": [
+          "#182735",
+          "#23405d",
+          "#2a5a88",
+          "#2d74b8",
+          "#5f9ad3",
+          "#a2c0dc",
+          "#d2deea",
+          "#eef2f6"
+        ]
+      },
+      "brand-tint": {
+        "role": "primary",
+        "displayName": "Navy Tint",
+        "canonical": "#e8eef4",
+        "tonalRamp": [
+          "#1e262e",
+          "#304050",
+          "#3f5973",
+          "#4d7399",
+          "#7999b9",
+          "#afbfcf",
+          "#d7dee4",
+          "#f0f2f4"
+        ]
+      },
+      "link": {
+        "role": "primary",
+        "displayName": "Link Blue",
+        "canonical": "#0b4f80",
+        "tonalRamp": [
+          "#142939",
+          "#1a4665",
+          "#1c6397",
+          "#1881ce",
+          "#4da5e5",
+          "#9ac5e5",
+          "#cee0ed",
+          "#edf3f7"
+        ]
+      },
+      "agree": {
+        "role": "secondary",
+        "displayName": "Agree Green",
+        "canonical": "#1d6b3a",
+        "tonalRamp": [
+          "#1a3323",
+          "#265939",
+          "#2f834e",
+          "#35b163",
+          "#66cc8c",
+          "#a6d9b9",
+          "#d3e8db",
+          "#eff6f1"
+        ]
+      },
+      "agree-tint": {
+        "role": "secondary",
+        "displayName": "Agree Tint",
+        "canonical": "#e6f1ea",
+        "tonalRamp": [
+          "#202d25",
+          "#334c3c",
+          "#456e54",
+          "#54916a",
+          "#80b292",
+          "#b3ccbc",
+          "#d9e3dc",
+          "#f1f4f2"
+        ]
+      },
+      "disagree": {
+        "role": "secondary",
+        "displayName": "Disagree Red",
+        "canonical": "#a3262a",
+        "tonalRamp": [
+          "#341819",
+          "#5c2426",
+          "#872c2f",
+          "#b63034",
+          "#d16165",
+          "#dba3a5",
+          "#e9d2d3",
+          "#f6efef"
+        ]
+      },
+      "disagree-tint": {
+        "role": "secondary",
+        "displayName": "Disagree Tint",
+        "canonical": "#f8e8e8",
+        "tonalRamp": [
+          "#321a1a",
+          "#582828",
+          "#803232",
+          "#ac3939",
+          "#c96969",
+          "#d7a7a7",
+          "#e8d4d4",
+          "#f5efef"
+        ]
+      },
+      "agree-ink": {
+        "role": "secondary",
+        "displayName": "Agree Ink",
+        "canonical": "#14502b"
+      },
+      "disagree-hover": {
+        "role": "secondary",
+        "displayName": "Disagree Hover",
+        "canonical": "#861d21"
+      },
+      "disagree-ink": {
+        "role": "secondary",
+        "displayName": "Disagree Ink",
+        "canonical": "#7a1c1f"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Front-page lead story headline only; 1.875rem, 2.25rem from sm, 3rem from lg."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Article page h1; 1.875rem on mobile, 2.75rem from sm."
+      },
+      "title": {
+        "displayName": "Section Title",
+        "purpose": "Serif title under a 2px ink rule that opens each section."
+      },
+      "story": {
+        "displayName": "Story",
+        "purpose": "Headlines in story lists and secondary front-page stories; 1.125rem on mobile."
+      },
+      "reading": {
+        "displayName": "Reading",
+        "purpose": "Article body text, capped at 68ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Interface text, fields and descriptions."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, form labels, section-bar links and tabs."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Bylines, dates, counts and breadcrumbs in Muted Ink."
+      }
+    },
+    "shadows": [
+      {
+        "name": "menu",
+        "value": "0 6px 20px rgba(18, 18, 18, 0.14)",
+        "purpose": "Popovers and the account menu only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "colour-transition",
+        "value": "150ms (Tailwind default easing)",
+        "purpose": "Colour and border changes on buttons, toggles, tabs and section links."
+      },
+      {
+        "name": "skeleton-pulse",
+        "value": "animate-pulse",
+        "purpose": "Loading skeleton bars; disabled under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ],
+    "focus": {
+      "default": "outline: 2px solid var(--color-link); outline-offset: 2px",
+      "onDark": "outline-color: #ffffff (inside .on-dark, the masthead)"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action in an area; navy with white text.",
+      "html": "<button class=\"ds-btn-primary\">Create an account</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 2px; font-family: \"Source Sans 3\", ui-sans-serif, system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; transition: background-color 150ms, border-color 150ms, color 150ms; cursor: pointer; background: var(--color-brand); color: #ffffff; border: none; } .ds-btn-primary:hover { background: var(--color-brand-hover); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Paper button with a strong-rule border for secondary actions.",
+      "html": "<button class=\"ds-btn-secondary\">Log in</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 2px; font-family: \"Source Sans 3\", ui-sans-serif, system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; transition: background-color 150ms, border-color 150ms, color 150ms; cursor: pointer; background: var(--color-paper); color: var(--color-ink); border: 1px solid var(--color-rule-strong); } .ds-btn-secondary:hover { border-color: var(--color-ink); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; }"
+    },
+    {
+      "name": "Toggle",
+      "kind": "button",
+      "refersTo": "toggle",
+      "description": "Small bordered button that turns solid navy when aria-pressed is true.",
+      "html": "<div style=\"display:flex;gap:8px\"><button class=\"ds-toggle\" aria-pressed=\"false\">Insightful <span>3</span></button><button class=\"ds-toggle\" aria-pressed=\"true\">Useful <span>5</span></button></div>",
+      "css": ".ds-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px; border-radius: 2px; font-family: \"Source Sans 3\", ui-sans-serif, system-ui, sans-serif; font-size: 0.8125rem; font-weight: 600; background: var(--color-paper); color: var(--color-ink); border: 1px solid var(--color-rule-strong); cursor: pointer; transition: background-color 150ms, border-color 150ms; } .ds-toggle:hover { border-color: var(--color-ink); } .ds-toggle[aria-pressed=\"true\"] { background: var(--color-brand); border-color: var(--color-brand); color: #ffffff; } .ds-toggle span { font-variant-numeric: tabular-nums; opacity: 0.8; } .ds-toggle:focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; }"
+    },
+    {
+      "name": "Article Votes",
+      "kind": "button",
+      "refersTo": "vote-agree-pressed",
+      "description": "Neutral Agree and Disagree buttons that take green or red only when pressed.",
+      "html": "<div style=\"display:flex;gap:8px\"><button class=\"ds-vote ds-vote-agree\" aria-pressed=\"true\">Agree</button><button class=\"ds-vote ds-vote-disagree\" aria-pressed=\"false\">Disagree</button></div>",
+      "css": ".ds-vote { min-height: 32px; padding: 0 12px; border-radius: 2px; font-family: \"Source Sans 3\", ui-sans-serif, system-ui, sans-serif; font-size: 0.8125rem; font-weight: 600; background: var(--color-paper); color: var(--color-ink); border: 1px solid var(--color-rule-strong); cursor: pointer; transition: background-color 150ms, border-color 150ms; } .ds-vote-agree:hover { border-color: var(--color-agree); } .ds-vote-disagree:hover { border-color: var(--color-disagree); } .ds-vote-agree[aria-pressed=\"true\"] { background: var(--color-agree); border-color: var(--color-agree); color: #ffffff; } .ds-vote-disagree[aria-pressed=\"true\"] { background: var(--color-disagree); border-color: var(--color-disagree); color: #ffffff; } .ds-vote:focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Bordered paper field with a label above and a muted hint.",
+      "html": "<label class=\"ds-label\" for=\"ds-q\">Search articles</label><input id=\"ds-q\" class=\"ds-field\" placeholder=\"Title or keyword\"><p class=\"ds-hint\">Searches titles and article text.</p>",
+      "css": ".ds-label { display: block; font-family: \"Source Sans 3\", ui-sans-serif, system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; color: var(--color-ink); margin-bottom: 6px; } .ds-field { display: block; width: 100%; padding: 10px 12px; border: 1px solid var(--color-rule-strong); border-radius: 2px; background: var(--color-paper); color: var(--color-ink); font-family: \"Source Sans 3\", ui-sans-serif, system-ui, sans-serif; font-size: 1rem; transition: border-color 150ms; } .ds-field::placeholder { color: var(--color-ink-muted); } .ds-field:focus { border-color: var(--color-link); } .ds-field:focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; } .ds-hint { margin-top: 6px; font-family: \"Source Sans 3\", ui-sans-serif, system-ui, sans-serif; font-size: 0.875rem; color: var(--color-ink-muted); }"
+    },
+    {
+      "name": "Masthead and Section Bar",
+      "kind": "nav",
+      "refersTo": "masthead",
+      "description": "Navy masthead with serif wordmark and date, over a white section bar with a navy active underline.",
+      "html": "<header><div class=\"ds-mast\"><a class=\"ds-wordmark\" href=\"#\">NC News</a><span class=\"ds-date\">Wednesday, 9 December 2026</span></div><nav class=\"ds-sections\"><a href=\"#\" aria-current=\"page\">Latest</a><a href=\"#\">Trending</a><a href=\"#\">Coding</a><a href=\"#\">Football</a><a href=\"#\">Community</a></nav></header>",
+      "css": ".ds-mast { display: flex; align-items: baseline; gap: 20px; height: 64px; padding: 0 16px; background: var(--color-brand); color: #ffffff; align-items: center; } .ds-wordmark { font-family: \"Source Serif 4\", Georgia, \"Times New Roman\", serif; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.025em; color: #ffffff; text-decoration: none; } .ds-wordmark:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; } .ds-date { font-family: \"Source Sans 3\", ui-sans-serif, system-ui, sans-serif; font-size: 0.875rem; color: rgba(255,255,255,0.75); } .ds-sections { display: flex; gap: 24px; padding: 0 16px; background: var(--color-paper); border-bottom: 1px solid var(--color-rule); } .ds-sections a { display: block; padding: 12px 0; border-bottom: 2px solid transparent; font-family: \"Source Sans 3\", ui-sans-serif, system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; color: var(--color-ink-soft); text-decoration: none; transition: color 150ms, border-color 150ms; } .ds-sections a:hover { color: var(--color-ink); border-bottom-color: var(--color-rule-strong); } .ds-sections a[aria-current=\"page\"] { color: var(--color-ink); border-bottom-color: var(--color-brand); } .ds-sections a:focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; }"
+    },
+    {
+      "name": "Section Title and Story Row",
+      "kind": "custom",
+      "refersTo": "title",
+      "description": "2px ink rule over a serif title, then a story row with headline, bound meta line and hairline.",
+      "html": "<section><h2 class=\"ds-section-title\">Latest</h2><article class=\"ds-row\"><h3><a href=\"#\">The battle for Node.js security has only begun</a></h3><p class=\"ds-meta\"><a href=\"#\" class=\"ds-topic\">Coding</a><span><span aria-hidden=\"true\">·</span> By tickle122</span><span><span aria-hidden=\"true\">·</span> 15 Nov 2020</span><span><span aria-hidden=\"true\">·</span> 7 comments</span></p></article></section>",
+      "css": ".ds-section-title { margin: 0; padding-top: 8px; border-top: 2px solid var(--color-ink); font-family: \"Source Serif 4\", Georgia, \"Times New Roman\", serif; font-size: 1.25rem; font-weight: 700; line-height: 1.25; color: var(--color-ink); } .ds-row { padding: 20px 0; border-bottom: 1px solid var(--color-rule); } .ds-row h3 { margin: 0; font-family: \"Source Serif 4\", Georgia, \"Times New Roman\", serif; font-size: 1.25rem; font-weight: 600; line-height: 1.375; } .ds-row h3 a { color: var(--color-ink); text-decoration: none; text-underline-offset: 4px; } .ds-row h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; } .ds-row h3 a:focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; } .ds-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 8px 0 0; font-family: \"Source Sans 3\", ui-sans-serif, system-ui, sans-serif; font-size: 0.8125rem; line-height: 1.25rem; color: var(--color-ink-muted); } .ds-meta > span { white-space: nowrap; } .ds-meta > span > span { margin-right: 8px; } .ds-topic { font-weight: 600; color: var(--color-link); text-decoration: none; } .ds-topic:hover { text-decoration: underline; }"
+    },
+    {
+      "name": "Empty State",
+      "kind": "custom",
+      "refersTo": "title",
+      "description": "Open block between two hairlines with a serif title, explanation and action.",
+      "html": "<div class=\"ds-empty\"><p class=\"ds-empty-title\">No stories match this search</p><p class=\"ds-empty-body\">Try a different word or clear the date range.</p><button class=\"ds-btn-secondary\">Clear filters</button></div>",
+      "css": ".ds-empty { padding: 32px 0; border-top: 1px solid var(--color-rule); border-bottom: 1px solid var(--color-rule); } .ds-empty-title { margin: 0; font-family: \"Source Serif 4\", Georgia, \"Times New Roman\", serif; font-size: 1.125rem; font-weight: 600; color: var(--color-ink); } .ds-empty-body { margin: 8px 0 20px; max-width: 68ch; font-family: \"Source Sans 3\", ui-sans-serif, system-ui, sans-serif; color: var(--color-ink-soft); } .ds-empty .ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 2px; font-family: \"Source Sans 3\", ui-sans-serif, system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; transition: background-color 150ms, border-color 150ms, color 150ms; cursor: pointer; background: var(--color-paper); color: var(--color-ink); border: 1px solid var(--color-rule-strong); } .ds-empty .ds-btn-secondary:hover { border-color: var(--color-ink); }"
+    },
+    {
+      "name": "Error Notice",
+      "kind": "custom",
+      "refersTo": "disagree-tint",
+      "description": "Inline error message on the disagree tint with role alert.",
+      "html": "<p class=\"ds-notice\" role=\"alert\">We could not load the articles. Check your connection and try again.</p>",
+      "css": ".ds-notice { margin: 0; padding: 12px 16px; border: 1px solid rgba(163, 38, 42, 0.4); border-radius: 2px; background: var(--color-disagree-tint); color: #7a1c1f; font-family: \"Source Sans 3\", ui-sans-serif, system-ui, sans-serif; font-size: 0.875rem; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Community Paper of Record",
+    "overview": "NC News looks like a conventional newspaper on purpose: a navy masthead with a serif wordmark and the date, a white section bar, a lead story with two columns of smaller stories, ranked lists, and a calm reading column. The site's content is articles, topics, votes and threaded comments, which is what a newspaper is built to present. A familiar newspaper structure makes it credible to a reader within seconds. The quality bar is the craft level of Reuters, The Guardian, Hacker News and Medium (chosen in PRODUCT.md). They set how carefully type, rules and spacing are handled. None of them is copied: the palette, wordmark and layout belong to NC News.\n\nThe redesign replaced an earlier indigo SaaS look (gradient hero, feature cards, pills, glass). That look suggested a product landing page, not a publication. The new system is quiet: white paper, near-black ink, one navy, and structure built from lines instead of boxes. Content carries the page and the interface stays out of its way.\n\nDensity is newspaper density: many headlines per screen, separated by hairline rules rather than padding inside cards. Member tools (dashboard, editor, settings, moderation) use the same type, rules and controls as the public pages, so the site feels like one publication.",
+    "keyCharacteristics": [
+      "Navy masthead band, white section bar, white page.",
+      "Source Serif 4 for headlines and reading; Source Sans 3 for interface and metadata.",
+      "Hairline rules and 2px black section rules instead of cards and shadows.",
+      "Square corners (2px at most).",
+      "Colour carries meaning: navy for brand and primary action, blue for links, green and red only for pressed votes.",
+      "A small set of drawn SVG icons; no emoji or glyph icons."
+    ],
+    "rules": [
+      {
+        "name": "The One Navy Rule",
+        "body": "Navy has two jobs: the brand (the masthead, plus small identity marks such as initial avatars and the unread dot) and the primary action (primary buttons, pressed toggles, the active-section underline). If navy is everywhere it stops meaning \"this is the brand\" or \"this is the main thing to do\", so section titles, headlines and links never use it.",
+        "section": "colors"
+      },
+      {
+        "name": "The Pressed-Only Colour Rule",
+        "body": "Agree and Disagree are neutral bordered buttons at rest. Green and red appear only when the vote is pressed (hover only tints the border). A page full of red and green buttons would make every article look like an argument.",
+        "section": "colors"
+      },
+      {
+        "name": "The AA Token Rule",
+        "body": "Every text token passes WCAG AA on its background: Ink 18.73:1, Soft Ink 11.2:1, Link Blue 8.59:1 and Muted Ink 6.48:1 on Paper; white on Navy 14.25:1, on Agree Green 6.53:1, on Disagree Red 7.32:1. A new text colour must be checked the same way before it ships.",
+        "section": "colors"
+      },
+      {
+        "name": "The Serif-Is-Content Rule",
+        "body": "If a reader reads it as part of the news (a headline, a dek, an article body, an empty-state title), it is serif. If they operate it or scan it as data (a button, a label, a date, a count), it is sans.",
+        "section": "typography"
+      },
+      {
+        "name": "The No-Kicker Rule",
+        "body": "There are no uppercase tracked labels above headlines. Context comes from the breadcrumb and the meta line, which sit in normal sentence case.",
+        "section": "typography"
+      },
+      {
+        "name": "The Bound Separator Rule",
+        "body": "In a meta line, each middle-dot separator is inside the same non-wrapping span as the item that follows it. A dot can therefore never end a line on its own. On mobile, meta lines that carry more than two items break into two lines at a set point (the topic and byline on one line, the date and counts on the next), and the dot at the start of the second line is hidden.",
+        "section": "layout"
+      },
+      {
+        "name": "The Rules-Not-Cards Rule",
+        "body": "Stories are separated by 1px Hairline rules and sections are opened by a 2px Ink rule above a serif title. Nothing that sits in the page flow gets a card, border box or shadow. This is how newspapers group content, and it keeps a dense page readable without visual noise.",
+        "section": "elevation"
+      },
+      {
+        "name": "The 2px Ceiling Rule",
+        "body": "No component radius goes above 2px. Larger radii and pill shapes were part of the discarded SaaS look.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Stable Label Rule",
+        "body": "A toggle's pressed state is exposed through `aria-pressed`, and its label does not change. Screen readers then announce \"Agree, toggle button, pressed\" rather than a label that changes meaning. Agree, Disagree and the reaction buttons (Insightful, Useful, Funny, each with its count) follow this rule. The Save, Follow, Follow topic and editor Preview buttons currently change their text as well as setting `aria-pressed` (for example \"Save\" to \"Saved\"); they do not yet follow this rule and should not be copied.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "**Do** use the colour tokens through Tailwind (`bg-brand`, `text-ink-muted`, `border-rule`) rather than new hex values.",
+      "**Do** open a new section with the section title (2px Ink rule and serif title) and separate items with 1px Hairline rules.",
+      "**Do** keep headlines, deks and article text in Source Serif 4 and all interface text in Source Sans 3.",
+      "**Do** use `MetaLine` for any line of metadata so separators stay bound to the next item.",
+      "**Do** use `aria-pressed` for toggles and keep vote and reaction labels the same in both states.",
+      "**Do** use `EmptyState`, `Loading`, `Notice`, `PageHeader` and `TabList` instead of building one-off versions.",
+      "**Do** add new icons as SVG paths in `Icon.jsx`, drawn on the same 24 × 24 grid with a 1.75 stroke.",
+      "**Do** check any new text colour for 4.5:1 contrast (3:1 for large text and control borders)."
+    ],
+    "donts": [
+      "**Don't** use navy for headlines, section titles, links or decoration; keep it for the brand and primary actions.",
+      "**Don't** wrap stories or sections in cards, and don't add shadows outside floating menus.",
+      "**Don't** use a radius above 2px or pill shapes, except for avatars and unread indicators.",
+      "**Don't** show green or red on a vote button that is not pressed.",
+      "**Don't** use emoji, Unicode symbols or icon fonts as icons.",
+      "**Don't** put uppercase tracked kickers or eyebrows above headlines; use the breadcrumb or meta line.",
+      "**Don't** load fonts from a CDN; the CSP blocks it. Add woff2 files to `src/assets/fonts` and quote the family name in `tailwind.config.js`.",
+      "**Don't** bring back gradient heroes, feature cards, pills or glass effects from the old build."
+    ]
+  }
+}

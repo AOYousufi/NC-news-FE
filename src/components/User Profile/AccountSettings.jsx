@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { UserContext } from "../../../Context/userContext";
 import { changePassword, deleteAccount } from "../../api/api";
 import Loading from "../UI/Loading";
+import Notice from "../UI/Notice";
+import PageHeader from "../UI/PageHeader";
 
 function AccountSettings() {
   const { loggedUser, isAuthLoading, logout } = useContext(UserContext);
@@ -91,166 +93,118 @@ function AccountSettings() {
   };
 
   return (
-    <section className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <div className="mb-6">
-        <Link
-          to="/userProfile"
-          className="text-sm font-black text-indigo-600 hover:text-indigo-700"
-        >
-          ← Back to profile
-        </Link>
-      </div>
+    <section className="page py-8">
+      <PageHeader
+        title="Account settings"
+        description={"Signed in as " + loggedUser.username + "."}
+        actions={
+          <Link to="/userProfile" className="btn btn-secondary">
+            Edit profile
+          </Link>
+        }
+      />
 
-      <div className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-xl shadow-slate-200/40">
-        <div className="bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-950 px-6 py-9 text-white sm:px-9">
-          <p className="text-sm font-black uppercase tracking-[0.18em] text-indigo-200">
-            Account
-          </p>
-          <h1 className="mt-2 text-3xl font-black">Security settings</h1>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300">
-            Change your password using your current password for confirmation.
-          </p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="grid gap-5 p-6 sm:p-9">
-          <label>
-            <span className="text-sm font-black text-slate-800">
+      <div className="mt-8 grid max-w-2xl gap-12">
+        <section aria-labelledby="password-heading">
+          <h2 id="password-heading" className="section-title">
+            Change password
+          </h2>
+          <form onSubmit={handleSubmit} className="mt-4 grid gap-5">
+            <label className="label">
               Current password
-            </span>
-            <input
-              type="password"
-              name="currentPassword"
-              value={form.currentPassword}
-              onChange={updateField}
-              autoComplete="current-password"
-              className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
-            />
-          </label>
+              <input
+                type="password"
+                name="currentPassword"
+                value={form.currentPassword}
+                onChange={updateField}
+                autoComplete="current-password"
+                className="field mt-1"
+              />
+            </label>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <label className="label">
+                New password
+                <input
+                  type="password"
+                  name="newPassword"
+                  value={form.newPassword}
+                  onChange={updateField}
+                  autoComplete="new-password"
+                  className="field mt-1"
+                />
+              </label>
+              <label className="label">
+                Confirm new password
+                <input
+                  type="password"
+                  name="confirmPassword"
+                  value={form.confirmPassword}
+                  onChange={updateField}
+                  autoComplete="new-password"
+                  className="field mt-1"
+                />
+              </label>
+            </div>
 
-          <label>
-            <span className="text-sm font-black text-slate-800">
-              New password
-            </span>
-            <input
-              type="password"
-              name="newPassword"
-              value={form.newPassword}
-              onChange={updateField}
-              autoComplete="new-password"
-              className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
-            />
-          </label>
+            {message && <Notice tone="success">{message}</Notice>}
+            {error && <Notice>{error}</Notice>}
 
-          <label>
-            <span className="text-sm font-black text-slate-800">
-              Confirm new password
-            </span>
-            <input
-              type="password"
-              name="confirmPassword"
-              value={form.confirmPassword}
-              onChange={updateField}
-              autoComplete="new-password"
-              className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
-            />
-          </label>
+            <button type="submit" disabled={isSaving} className="btn btn-primary justify-self-start">
+              {isSaving ? "Changing password…" : "Change password"}
+            </button>
+          </form>
+        </section>
 
-          {message && (
-            <p
-              aria-live="polite"
-              className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800"
-            >
-              {message}
-            </p>
-          )}
-
-          {error && (
-            <p
-              role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
-            >
-              {error}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={isSaving}
-            className="w-fit rounded-xl bg-indigo-600 px-5 py-3 font-black text-white disabled:opacity-60"
-          >
-            {isSaving ? "Changing password..." : "Change password"}
-          </button>
-        </form>
-      </div>
-
-      <div className="mt-8 overflow-hidden rounded-[2rem] border border-rose-200 bg-white shadow-sm">
-        <div className="border-b border-rose-100 bg-rose-50 px-6 py-6 sm:px-9">
-          <p className="text-sm font-black uppercase tracking-[0.18em] text-rose-700">
-            Danger zone
-          </p>
-          <h2 className="mt-2 text-2xl font-black text-rose-950">
+        <section aria-labelledby="delete-heading">
+          <h2 id="delete-heading" className="border-t-2 border-disagree pt-2 font-serif text-xl font-bold text-disagree">
             Delete account
           </h2>
-          <p className="mt-2 max-w-xl text-sm leading-6 text-rose-800">
-            This permanently removes your account and your owned content. This
-            action cannot be undone.
+          <p className="mt-2 text-ink-soft">
+            This permanently removes your account and the content you own. It
+            cannot be undone.
           </p>
-        </div>
-
-        <form onSubmit={handleDeleteAccount} className="grid gap-5 p-6 sm:p-9">
-          <label>
-            <span className="text-sm font-black text-slate-800">
+          <form onSubmit={handleDeleteAccount} className="mt-4 grid gap-5">
+            <label className="label">
               Current password
-            </span>
-            <input
-              type="password"
-              value={deletePassword}
-              onChange={(event) => {
-                setDeletePassword(event.target.value);
-                setDeleteError("");
-              }}
-              autoComplete="current-password"
-              className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-rose-500 focus:ring-4 focus:ring-rose-100"
-            />
-          </label>
+              <input
+                type="password"
+                value={deletePassword}
+                onChange={(event) => {
+                  setDeletePassword(event.target.value);
+                  setDeleteError("");
+                }}
+                autoComplete="current-password"
+                className="field mt-1"
+              />
+            </label>
+            <label className="label">
+              Type <span className="font-mono">{loggedUser.username}</span> to confirm
+              <input
+                value={deleteConfirmation}
+                onChange={(event) => {
+                  setDeleteConfirmation(event.target.value);
+                  setDeleteError("");
+                }}
+                autoComplete="off"
+                className="field mt-1"
+              />
+            </label>
 
-          <label>
-            <span className="text-sm font-black text-slate-800">
-              Type <span className="text-rose-700">{loggedUser.username}</span>{" "}
-              to confirm
-            </span>
-            <input
-              value={deleteConfirmation}
-              onChange={(event) => {
-                setDeleteConfirmation(event.target.value);
-                setDeleteError("");
-              }}
-              autoComplete="off"
-              className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-rose-500 focus:ring-4 focus:ring-rose-100"
-            />
-          </label>
+            {deleteError && <Notice>{deleteError}</Notice>}
 
-          {deleteError && (
-            <p
-              role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
+            <button
+              type="submit"
+              disabled={
+                isDeleting ||
+                !deletePassword ||
+                deleteConfirmation !== loggedUser.username
+              }
+              className="btn btn-danger justify-self-start"
             >
-              {deleteError}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={
-              isDeleting ||
-              !deletePassword ||
-              deleteConfirmation !== loggedUser.username
-            }
-            className="w-fit rounded-xl bg-rose-700 px-5 py-3 font-black text-white transition hover:bg-rose-800 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {isDeleting ? "Deleting account..." : "Permanently delete account"}
-          </button>
-        </form>
+              {isDeleting ? "Deleting account…" : "Permanently delete account"}
+            </button>
+          </form>
+        </section>
       </div>
     </section>
   );

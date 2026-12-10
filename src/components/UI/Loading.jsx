@@ -1,16 +1,21 @@
 function Loading({ compact = false }) {
+  const rows = compact ? 2 : 4;
+
   return (
     <div
-      className={
-        "flex items-center justify-center " +
-        (compact ? "py-12" : "min-h-[45vh]")
-      }
       role="status"
       aria-live="polite"
+      className={compact ? "py-6" : "page py-10"}
     >
-      <div className="flex flex-col items-center gap-3 text-slate-500">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-indigo-600" />
-        <span className="text-sm font-semibold">Loading...</span>
+      <span className="sr-only">Loading…</span>
+      <div aria-hidden="true" className="animate-pulse space-y-6">
+        {Array.from({ length: rows }, (_, index) => (
+          <div key={index} className="space-y-3 border-b border-rule pb-6">
+            <div className="h-5 w-3/4 rounded bg-shade" />
+            <div className="h-5 w-1/2 rounded bg-shade" />
+            <div className="h-3 w-40 rounded bg-shade" />
+          </div>
+        ))}
       </div>
     </div>
   );

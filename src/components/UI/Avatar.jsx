@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
 
-function Avatar({ user, size = "md", className = "" }) {
-  const [imageFailed, setImageFailed] = useState(false);
+const SIZES = {
+  sm: "h-8 w-8 text-xs",
+  md: "h-11 w-11 text-sm",
+  lg: "h-20 w-20 text-2xl",
+};
 
-  const dimensions = {
-    sm: "h-9 w-9 text-sm rounded-xl",
-    md: "h-12 w-12 text-base rounded-2xl",
-    lg: "h-24 w-24 text-3xl rounded-3xl",
-  };
+function Avatar({ user, size = "md", decorative = false, className = "" }) {
+  const [imageFailed, setImageFailed] = useState(false);
 
   const label = user?.name || user?.username || "User";
   const initial = label.charAt(0).toUpperCase();
+  const base = SIZES[size] + " shrink-0 rounded-full " + className;
 
   useEffect(() => {
     setImageFailed(false);
@@ -20,25 +21,21 @@ function Avatar({ user, size = "md", className = "" }) {
     return (
       <img
         src={user.avatar_url}
-        alt={label + " avatar"}
+        alt={decorative ? "" : label + " avatar"}
         onError={() => setImageFailed(true)}
-        className={
-          dimensions[size] +
-          " shrink-0 border border-slate-200 bg-slate-100 object-cover " +
-          className
-        }
+        className={base + " border border-rule bg-shade object-cover"}
       />
     );
   }
 
   return (
     <div
-      role="img"
-      aria-label={label + " avatar"}
+      role={decorative ? undefined : "img"}
+      aria-label={decorative ? undefined : label + " avatar"}
+      aria-hidden={decorative || undefined}
       className={
-        dimensions[size] +
-        " flex shrink-0 items-center justify-center bg-gradient-to-br from-indigo-500 to-violet-700 font-black text-white " +
-        className
+        base +
+        " flex items-center justify-center bg-brand-tint font-serif font-bold text-brand"
       }
     >
       {initial}

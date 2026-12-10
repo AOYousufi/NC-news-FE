@@ -1,10 +1,10 @@
 const AVATAR_BACKGROUNDS = [
-  "#4f46e5",
-  "#7c3aed",
-  "#0891b2",
-  "#0f766e",
-  "#b45309",
-  "#be123c",
+  "#0b2c4a",
+  "#1d6b3a",
+  "#7a2e2e",
+  "#4a4a46",
+  "#7a4b00",
+  "#2d4f6c",
 ];
 
 function getInitials(identity) {
@@ -39,15 +39,15 @@ export function generateRandomAvatarUrl(identity = "NC News") {
 
   const svg = `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-      <rect width="128" height="128" rx="30" fill="${background}" />
+      <rect width="128" height="128" fill="${background}" />
       <text
         x="64"
         y="70"
         text-anchor="middle"
         dominant-baseline="middle"
-        font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+        font-family="Georgia, 'Times New Roman', serif"
         font-size="48"
-        font-weight="800"
+        font-weight="700"
         fill="#ffffff"
       >${initials}</text>
     </svg>

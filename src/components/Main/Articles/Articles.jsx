@@ -2,14 +2,19 @@ import { useContext, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { UserContext } from "../../../../Context/userContext";
 import { fetchArticlesPage } from "../../../api/api";
+import EmptyState from "../../UI/EmptyState";
 import Error from "../../UI/error";
+import Icon from "../../UI/Icon";
 import Loading from "../../UI/Loading";
+import Notice from "../../UI/Notice";
+import PageHeader from "../../UI/PageHeader";
+import Pagination from "../../UI/Pagination";
+import SortControls from "../../UI/SortControls";
 import ArticleCard from "./ArticleCard";
-import Topics from "./Topics";
 
 const PAGE_SIZE = 8;
 
-const Articles = () => {
+function Articles() {
   const { loggedUser } = useContext(UserContext);
   const [articles, setArticles] = useState([]);
   const [error, setError] = useState(null);
@@ -24,6 +29,7 @@ const Articles = () => {
   const dateFrom = searchParams.get("date_from") || "";
   const dateTo = searchParams.get("date_to") || "";
   const [searchInput, setSearchInput] = useState(search);
+  const [searchError, setSearchError] = useState("");
 
   useEffect(() => {
     setIsLoading(true);
@@ -74,11 +80,11 @@ const Articles = () => {
     const cleaned = searchInput.trim();
 
     if (cleaned && cleaned.length < 2) {
-      setError({ status: 400, message: "Search needs at least 2 characters." });
+      setSearchError("Search needs at least 2 characters.");
       return;
     }
 
-    setError(null);
+    setSearchError("");
     updateSearch({ search: cleaned || undefined, p: 1 });
   };
 
@@ -86,233 +92,155 @@ const Articles = () => {
 
   const hasPrevious = pagination?.has_previous ?? page > 1;
   const hasNext = pagination?.has_next ?? false;
+  const hasDateFilter = Boolean(dateFrom || dateTo);
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <div className="flex flex-col gap-5 border-b border-slate-200 pb-7 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm font-bold uppercase tracking-[0.18em] text-indigo-600">
-            Latest stories
-          </p>
-          <h1 className="mt-2 text-4xl font-black tracking-tight text-slate-950">
-            Articles
-          </h1>
-          <p className="mt-2 max-w-2xl text-slate-500">
-            Browse the full feed as a guest. Signed-in members can publish and
-            manage their own stories.
-          </p>
-        </div>
+    <section className="page py-8">
+      <PageHeader
+        title="Articles"
+        description="Every published story on NC News. Search, filter by date or change the order."
+        actions={
+          loggedUser ? (
+            <Link to="/articles/new" className="btn btn-primary">
+              <Icon name="pen" className="h-4 w-4" />
+              Write article
+            </Link>
+          ) : (
+            <Link to="/login" className="btn btn-secondary">
+              Log in to write
+            </Link>
+          )
+        }
+      />
 
-        {loggedUser ? (
-          <Link
-            to="/articles/new"
-            className="inline-flex w-fit items-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-black text-white shadow-md shadow-indigo-200 transition hover:bg-indigo-700"
-          >
-            <span aria-hidden="true">＋</span>
-            Write article
-          </Link>
-        ) : (
-          <Link
-            to="/login"
-            className="w-fit rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-slate-800"
-          >
-            Sign in to participate
-          </Link>
-        )}
-      </div>
-
-      <div className="mt-6 space-y-4">
-        <form
-          onSubmit={submitSearch}
-          role="search"
-          className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row"
-        >
-          <label className="min-w-0 flex-1">
-            <span className="sr-only">Search articles</span>
+      <div className="mt-6 grid gap-5 border-b border-rule pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-8">
+        <form onSubmit={submitSearch} role="search">
+          <label htmlFor="article-search" className="label">
+            Search
+          </label>
+          <div className="mt-1 flex gap-2">
             <input
+              id="article-search"
               type="search"
               value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Search stories, article text or authors..."
-              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
-            />
-          </label>
-          <button
-            type="submit"
-            className="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-black text-white transition hover:bg-indigo-700"
-          >
-            Search
-          </button>
-          {search && (
-            <button
-              type="button"
-              onClick={() => {
-                setSearchInput("");
-                updateSearch({ search: undefined, p: 1 });
+              onChange={(event) => {
+                setSearchInput(event.target.value);
+                setSearchError("");
               }}
-              className="rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-600 transition hover:bg-slate-50"
-            >
-              Clear
+              aria-describedby={searchError ? "article-search-error" : undefined}
+              placeholder="Search stories, article text or authors..."
+              className="field min-w-0 flex-1"
+            />
+            <button type="submit" className="btn btn-primary">
+              Search
             </button>
+            {search && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchInput("");
+                  setSearchError("");
+                  updateSearch({ search: undefined, p: 1 });
+                }}
+                className="btn btn-secondary"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+          {searchError && (
+            <Notice id="article-search-error" className="mt-2">
+              {searchError}
+            </Notice>
           )}
         </form>
 
-        {search && (
-          <p className="text-sm font-semibold text-slate-500">
-            Results for “{search}”
-          </p>
-        )}
-
-        <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-          <label className="text-sm font-bold text-slate-700">
-            From date
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="label">
+            From
             <input
               type="date"
               value={dateFrom}
               onChange={(event) =>
-                updateSearch({
-                  date_from: event.target.value || undefined,
-                  p: 1,
-                })
+                updateSearch({ date_from: event.target.value || undefined, p: 1 })
               }
-              className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 font-medium outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
+              className="field mt-1 w-auto py-2 text-sm"
             />
           </label>
-
-          <label className="text-sm font-bold text-slate-700">
-            To date
+          <label className="label">
+            To
             <input
               type="date"
               value={dateTo}
               min={dateFrom || undefined}
               onChange={(event) =>
-                updateSearch({
-                  date_to: event.target.value || undefined,
-                  p: 1,
-                })
+                updateSearch({ date_to: event.target.value || undefined, p: 1 })
               }
-              className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 font-medium outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
+              className="field mt-1 w-auto py-2 text-sm"
             />
           </label>
-
-          {(dateFrom || dateTo) && (
+          {hasDateFilter && (
             <button
               type="button"
               onClick={() =>
-                updateSearch({
-                  date_from: undefined,
-                  date_to: undefined,
-                  p: 1,
-                })
+                updateSearch({ date_from: undefined, date_to: undefined, p: 1 })
               }
-              className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-600 transition hover:bg-slate-50"
+              className="btn btn-quiet btn-sm"
             >
               Clear dates
             </button>
           )}
-        </div>
-
-        <Topics setError={setError} />
-
-        <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <label className="text-sm font-semibold text-slate-700">
-              Sort by
-              <select
-                value={sortCriteria}
-                onChange={(event) => changeSort("sort_by", event.target.value)}
-                className="ml-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500"
-              >
-                <option value="created_at">Date</option>
-                <option value="votes">Votes</option>
-                <option value="comment_count">Comments</option>
-              </select>
-            </label>
-
-            <label className="text-sm font-semibold text-slate-700">
-              Order
-              <select
-                value={sortOrder}
-                onChange={(event) => changeSort("order", event.target.value)}
-                className="ml-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500"
-              >
-                <option value="desc">Descending</option>
-                <option value="asc">Ascending</option>
-              </select>
-            </label>
-          </div>
-
-          <p className="text-sm font-semibold text-slate-600">
-            Page {page}
-            {pagination?.total_pages
-              ? " of " + pagination.total_pages + " · " + pagination.total_count + " stories"
-              : ""}
-          </p>
+          <SortControls sortBy={sortCriteria} order={sortOrder} onChange={changeSort} />
         </div>
       </div>
 
+      <p className="meta mt-4" aria-live="polite">
+        {search && <span className="font-semibold text-ink">Results for “{search}” · </span>}
+        {pagination?.total_count !== undefined
+          ? pagination.total_count + (pagination.total_count === 1 ? " story" : " stories")
+          : ""}
+      </p>
+
       {isLoading ? (
-        <Loading />
+        <Loading compact />
       ) : articles.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <p className="font-bold text-slate-700">
-            {search ? "No stories match this search." : "No articles on this page."}
-          </p>
-          {hasPrevious && (
-            <button
-              type="button"
-              onClick={() => updateSearch({ p: page - 1 })}
-              className="mt-4 rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white"
-            >
-              Go back one page
-            </button>
-          )}
-        </div>
+        <EmptyState
+          className="mt-6"
+          title={search ? "No stories match this search" : "No stories on this page"}
+          action={
+            hasPrevious ? (
+              <button
+                type="button"
+                onClick={() => updateSearch({ p: page - 1 })}
+                className="btn btn-secondary"
+              >
+                Go back a page
+              </button>
+            ) : null
+          }
+        >
+          {search || hasDateFilter
+            ? "Try a different word or widen the date range."
+            : null}
+        </EmptyState>
       ) : (
         <>
-          <div className="mt-8 grid gap-5">
+          <div className="max-w-4xl">
             {articles.map((article) => (
-              <ArticleCard
-                key={article.article_id}
-                title={article.title}
-                topic={article.topic}
-                img_url={article.article_img_url}
-                article_id={article.article_id}
-                votes={article.votes}
-                created_at={article.created_at}
-                author={article.author}
-                comment_count={article.comment_count}
-              />
+              <ArticleCard key={article.article_id} article={article} />
             ))}
           </div>
-
-          <div className="mt-8 flex items-center justify-between border-t border-slate-200 pt-6">
-            <button
-              type="button"
-              disabled={!hasPrevious}
-              onClick={() => updateSearch({ p: page - 1 })}
-              className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              ← Previous
-            </button>
-
-            <span className="text-sm font-semibold text-slate-500">
-              Page {page}
-            </span>
-
-            <button
-              type="button"
-              disabled={!hasNext}
-              onClick={() => updateSearch({ p: page + 1 })}
-              className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Next →
-            </button>
-          </div>
+          <Pagination
+            page={page}
+            totalPages={pagination?.total_pages}
+            hasPrevious={hasPrevious}
+            hasNext={hasNext}
+            onChange={(nextPage) => updateSearch({ p: nextPage })}
+          />
         </>
       )}
     </section>
   );
-};
+}
 
 export default Articles;

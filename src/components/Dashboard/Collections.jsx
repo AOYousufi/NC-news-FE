@@ -10,7 +10,10 @@ import {
   updateCollection,
 } from "../../api/api";
 import ArticleCard from "../Main/Articles/ArticleCard";
+import EmptyState from "../UI/EmptyState";
 import Loading from "../UI/Loading";
+import Notice from "../UI/Notice";
+import PageHeader from "../UI/PageHeader";
 
 function Collections() {
   const { loggedUser, isAuthLoading } = useContext(UserContext);
@@ -146,189 +149,184 @@ function Collections() {
   if (!loggedUser) return null;
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <div className="border-b border-slate-200 pb-7">
-        <p className="text-sm font-black uppercase tracking-[0.18em] text-indigo-600">
-          Reading lists
-        </p>
-        <h1 className="mt-2 text-4xl font-black tracking-tight text-slate-950">
-          Collections
-        </h1>
-        <p className="mt-2 max-w-2xl text-slate-500">
-          Organise stories into private lists instead of keeping everything in
-          one Saved bucket.
-        </p>
-      </div>
+    <section className="page py-8">
+      <PageHeader
+        title="Collections"
+        description="Private reading lists. Only you can see them."
+      />
 
-      {error && (
-        <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-          {error}
-        </p>
-      )}
+      {error && <Notice className="mt-6">{error}</Notice>}
 
       <form
         onSubmit={create}
-        className="mt-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-[1fr_1.5fr_auto] sm:items-end"
+        className="mt-6 grid gap-3 border-b border-rule pb-6 sm:grid-cols-[1fr_1.5fr_auto] sm:items-end"
       >
-        <label className="text-sm font-bold text-slate-700">
-          Collection name
+        <label className="label">
+          New collection name
           <input
             value={name}
             onChange={(event) => setName(event.target.value)}
             maxLength={80}
-            placeholder="Backend deep dives"
-            className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
+            className="field mt-1"
           />
         </label>
-
-        <label className="text-sm font-bold text-slate-700">
-          Description <span className="font-medium text-slate-600">(optional)</span>
+        <label className="label">
+          Description <span className="font-normal text-ink-muted">(optional)</span>
           <input
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             maxLength={300}
-            placeholder="Articles I want to revisit"
-            className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
+            className="field mt-1"
           />
         </label>
-
         <button
           type="submit"
           disabled={isSaving || !name.trim()}
-          className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-black text-white disabled:opacity-50"
+          className="btn btn-primary"
         >
-          {isSaving ? "Creating..." : "Create"}
+          {isSaving ? "Creating…" : "Create collection"}
         </button>
       </form>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[320px_1fr]">
-        <aside>
-          <h2 className="text-xl font-black text-slate-950">Your lists</h2>
-          <div className="mt-3 space-y-2">
-            {collections.length ? (
-              collections.map((collection) => (
-                <div
-                  key={collection.collection_id}
-                  className={
-                    "rounded-2xl border bg-white p-4 transition " +
-                    (activeCollection?.collection_id === collection.collection_id
-                      ? "border-indigo-300 shadow-sm"
-                      : "border-slate-200")
-                  }
-                >
-                  {editingId === collection.collection_id ? (
-                    <div className="flex gap-2">
-                      <input
-                        value={editingName}
-                        onChange={(event) => setEditingName(event.target.value)}
-                        className="min-w-0 flex-1 rounded-lg border border-slate-300 px-2 py-1.5 text-sm"
-                      />
+      <div className="mt-8 grid gap-10 lg:grid-cols-[18rem_1fr]">
+        <aside aria-labelledby="lists-heading">
+          <h2 id="lists-heading" className="section-title">
+            Your lists
+          </h2>
+          {collections.length ? (
+            <ul>
+              {collections.map((collection) => {
+                const isActive =
+                  activeCollection?.collection_id === collection.collection_id;
+
+                return (
+                  <li
+                    key={collection.collection_id}
+                    className={"border-b border-rule py-3 " + (isActive ? "bg-shade px-2" : "")}
+                  >
+                    {editingId === collection.collection_id ? (
+                      <form
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          rename(collection.collection_id);
+                        }}
+                        className="flex gap-2"
+                      >
+                        <label className="sr-only" htmlFor={"rename-" + collection.collection_id}>
+                          New name for {collection.name}
+                        </label>
+                        <input
+                          id={"rename-" + collection.collection_id}
+                          value={editingName}
+                          onChange={(event) => setEditingName(event.target.value)}
+                          className="field min-w-0 flex-1 py-1.5 text-sm"
+                        />
+                        <button type="submit" className="btn btn-primary btn-sm">
+                          Save
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingId(null)}
+                          className="btn btn-quiet btn-sm"
+                        >
+                          Cancel
+                        </button>
+                      </form>
+                    ) : (
                       <button
                         type="button"
-                        onClick={() => rename(collection.collection_id)}
-                        className="text-xs font-black text-indigo-600"
+                        aria-current={isActive ? "true" : undefined}
+                        onClick={() => openCollection(collection.collection_id)}
+                        className="w-full text-left"
                       >
-                        Save
+                        <span className="block font-semibold hover:underline">
+                          {collection.name}
+                        </span>
+                        <span className="meta">
+                          {collection.article_count}{" "}
+                          {Number(collection.article_count) === 1 ? "article" : "articles"}
+                        </span>
                       </button>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => openCollection(collection.collection_id)}
-                      className="w-full text-left"
-                    >
-                      <p className="font-black text-slate-950">{collection.name}</p>
-                      <p className="mt-1 text-xs font-semibold text-slate-600">
-                        {collection.article_count} articles
-                      </p>
-                    </button>
-                  )}
+                    )}
 
-                  <div className="mt-3 flex gap-3 text-xs font-bold">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingId(collection.collection_id);
-                        setEditingName(collection.name);
-                      }}
-                      className="text-slate-500 hover:text-indigo-700"
-                    >
-                      Rename
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => removeCollection(collection.collection_id)}
-                      className="text-rose-700 hover:text-rose-800"
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-5 text-sm text-slate-500">
-                Create your first collection above.
-              </p>
-            )}
-          </div>
+                    {editingId !== collection.collection_id && (
+                      <div className="mt-1 flex gap-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingId(collection.collection_id);
+                            setEditingName(collection.name);
+                          }}
+                          className="btn btn-quiet btn-sm -ml-3"
+                        >
+                          Rename
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeCollection(collection.collection_id)}
+                          className="btn btn-quiet btn-sm text-disagree hover:bg-disagree-tint hover:text-disagree"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="py-4 text-sm text-ink-soft">
+              No collections yet. Create your first one above.
+            </p>
+          )}
         </aside>
 
-        <div>
+        <div className="min-w-0">
           {activeCollection ? (
-            <>
-              <div className="flex items-end justify-between gap-3">
-                <div>
-                  <p className="text-sm font-black uppercase tracking-[0.16em] text-indigo-600">
-                    Collection
-                  </p>
-                  <h2 className="mt-1 text-2xl font-black text-slate-950">
-                    {activeCollection.name}
-                  </h2>
-                  {activeCollection.description && (
-                    <p className="mt-1 text-slate-500">
-                      {activeCollection.description}
-                    </p>
-                  )}
-                </div>
-              </div>
+            <section aria-labelledby="collection-heading">
+              <h2
+                id="collection-heading"
+                className="border-t-2 border-ink pt-2 font-serif text-2xl font-bold"
+              >
+                {activeCollection.name}
+              </h2>
+              {activeCollection.description && (
+                <p className="mt-1 text-ink-soft">{activeCollection.description}</p>
+              )}
 
-              <div className="mt-5 space-y-4">
-                {activeCollection.articles.length ? (
-                  activeCollection.articles.map((article) => (
-                    <div key={article.article_id}>
-                      <ArticleCard
-                        {...article}
-                        img_url={article.article_img_url}
-                      />
+              {activeCollection.articles.length ? (
+                <ul className="mt-2">
+                  {activeCollection.articles.map((article) => (
+                    <li key={article.article_id}>
+                      <ArticleCard article={article} headingLevel={3} />
                       <button
                         type="button"
                         onClick={() => removeArticle(article.article_id)}
-                        className="mt-2 text-xs font-black text-rose-700"
+                        className="btn btn-quiet btn-sm -ml-3 -mt-3 mb-2 text-disagree hover:bg-disagree-tint hover:text-disagree"
                       >
                         Remove from collection
                       </button>
-                    </div>
-                  ))
-                ) : (
-                  <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
-                    This collection is empty. Add stories from an article page.
-                  </div>
-                )}
-              </div>
-            </>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <EmptyState className="mt-6" title="This collection is empty">
+                  Open any article and choose Add to collection.
+                </EmptyState>
+              )}
+            </section>
           ) : (
-            <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center">
-              <p className="font-black text-slate-900">Choose a collection</p>
-              <p className="mt-2 text-sm text-slate-500">
-                Or open any article and use “Add to collection”.
-              </p>
-              <Link
-                to="/articles"
-                className="mt-5 inline-block rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-black text-white"
-              >
-                Browse articles
-              </Link>
-            </div>
+            <EmptyState
+              title="Choose a collection"
+              action={
+                <Link to="/articles" className="btn btn-secondary">
+                  Browse articles
+                </Link>
+              }
+            >
+              Select a list to see its stories, or add stories from any article
+              page.
+            </EmptyState>
           )}
         </div>
       </div>

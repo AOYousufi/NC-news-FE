@@ -7,7 +7,18 @@ import {
   fetchModerationReports,
   reviewModerationReport,
 } from "../../api/api";
+import { formatDateTime, humanize } from "../../utils/format";
+import EmptyState from "../UI/EmptyState";
 import Loading from "../UI/Loading";
+import Notice from "../UI/Notice";
+import PageHeader from "../UI/PageHeader";
+import TabList from "../UI/TabList";
+
+const SECTION_TABS = [
+  { value: "reports", label: "Reports" },
+  { value: "analytics", label: "Analytics" },
+  { value: "audit", label: "Audit log" },
+];
 
 function ModerationQueue() {
   const { loggedUser, isAuthLoading } = useContext(UserContext);
@@ -73,165 +84,116 @@ function ModerationQueue() {
 
   if (loggedUser.role !== "moderator") {
     return (
-      <section className="mx-auto flex min-h-[55vh] max-w-3xl items-center justify-center px-4 py-12">
-        <div className="w-full rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <p className="text-sm font-black uppercase tracking-[0.18em] text-amber-700">
-            Moderator area
+      <section className="page py-16">
+        <div className="max-w-measure">
+          <h1 className="font-serif text-3xl font-bold">Moderator access required</h1>
+          <p className="mt-3 text-ink-soft">
+            This area is only available to NC News moderators.
           </p>
-          <h1 className="mt-3 text-3xl font-black text-slate-950">
-            Moderator access required
-          </h1>
-          <Link
-            to="/"
-            className="mt-6 inline-block rounded-xl bg-slate-900 px-5 py-3 font-black text-white"
-          >
-            Back home
+          <Link to="/" className="btn btn-primary mt-6">
+            Go to the front page
           </Link>
         </div>
       </section>
     );
   }
 
-  const tabs = [
-    ["reports", "Reports"],
-    ["analytics", "Analytics"],
-    ["audit", "Audit log"],
-  ];
-
   return (
-    <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <div className="border-b border-slate-200 pb-7">
-        <p className="text-sm font-black uppercase tracking-[0.18em] text-amber-700">
-          Trust & safety
-        </p>
-        <h1 className="mt-2 text-4xl font-black tracking-tight text-slate-950">
-          Moderation
-        </h1>
-        <p className="mt-2 max-w-2xl text-slate-500">
-          Review reports, understand platform health and keep an auditable
-          record of moderation decisions.
-        </p>
-
-        <div className="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="Moderation sections">
-          {tabs.map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              role="tab"
-              aria-selected={section === value}
-              onClick={() => setSection(value)}
-              className={
-                "rounded-xl px-4 py-2.5 text-sm font-black transition " +
-                (section === value
-                  ? "bg-slate-900 text-white"
-                  : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50")
-              }
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {error && (
-        <p
-          role="alert"
-          className="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-800"
-        >
-          {error}
-        </p>
-      )}
-
-      {isLoading ? (
-        <Loading />
-      ) : section === "reports" ? (
-        <ReportsPanel
-          reports={reports}
-          status={status}
-          setStatus={setStatus}
-          updatingId={updatingId}
-          review={review}
+    <section className="page py-8">
+      <PageHeader
+        title="Moderation"
+        description="Review reports, check community activity and keep a record of every decision."
+      >
+        <TabList
+          label="Moderation sections"
+          idPrefix="moderation"
+          tabs={SECTION_TABS}
+          activeTab={section}
+          onChange={setSection}
+          className="-mb-6 mt-6"
         />
-      ) : section === "analytics" ? (
-        <AnalyticsPanel analytics={analytics} />
-      ) : (
-        <AuditPanel audit={audit} />
-      )}
+      </PageHeader>
+
+      <div
+        id="moderation-panel"
+        role="tabpanel"
+        aria-labelledby={"moderation-tab-" + section}
+      >
+        {error && <Notice className="mt-6">{error}</Notice>}
+
+        {isLoading ? (
+          <Loading compact />
+        ) : section === "reports" ? (
+          <ReportsPanel
+            reports={reports}
+            status={status}
+            setStatus={setStatus}
+            updatingId={updatingId}
+            review={review}
+          />
+        ) : section === "analytics" ? (
+          <AnalyticsPanel analytics={analytics} />
+        ) : (
+          <AuditPanel audit={audit} />
+        )}
+      </div>
     </section>
   );
 }
 
 function ReportsPanel({ reports, status, setStatus, updatingId, review }) {
   return (
-    <div className="mt-7">
-      <div className="flex justify-end">
-        <label className="text-sm font-bold text-slate-700">
-          Status
-          <select
-            value={status}
-            onChange={(event) => setStatus(event.target.value)}
-            className="ml-2 rounded-xl border border-slate-300 bg-white px-3 py-2.5 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
-          >
-            <option value="open">Open</option>
-            <option value="resolved">Resolved</option>
-            <option value="dismissed">Dismissed</option>
-            <option value="all">All</option>
-          </select>
-        </label>
-      </div>
+    <div className="mt-6">
+      <label className="label">
+        Show
+        <select
+          value={status}
+          onChange={(event) => setStatus(event.target.value)}
+          className="field ml-2 inline-block w-auto py-2 text-sm"
+        >
+          <option value="open">Open</option>
+          <option value="resolved">Resolved</option>
+          <option value="dismissed">Dismissed</option>
+          <option value="all">All</option>
+        </select>
+      </label>
 
       {reports.length === 0 ? (
-        <div className="mt-6 rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
-          No {status === "all" ? "" : status + " "}reports.
-        </div>
+        <EmptyState className="mt-6" title={"No " + (status === "all" ? "" : status + " ") + "reports."}>
+          {status === "open" ? "Nothing is waiting for review." : null}
+        </EmptyState>
       ) : (
-        <div className="mt-6 space-y-4">
+        <ul className="mt-4 max-w-4xl">
           {reports.map((report) => (
-            <article
-              key={report.report_id}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
-            >
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <li key={report.report_id} className="border-b border-rule py-5">
+              <article className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-black uppercase tracking-wide text-amber-700">
-                      {report.reason}
-                    </span>
-                    <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-black uppercase tracking-wide text-slate-600">
-                      {report.target_type}
-                    </span>
-                    <span className="text-xs font-semibold text-slate-600">
-                      #{report.report_id}
-                    </span>
-                  </div>
-
-                  <h2 className="mt-3 text-lg font-black text-slate-950">
+                  <p className="meta">
+                    Report #{report.report_id} ·{" "}
+                    <span className="font-semibold text-ink">{humanize(report.reason)}</span>{" "}
+                    · {report.target_type}
+                  </p>
+                  <h2 className="mt-1 font-serif text-lg font-semibold">
                     {report.article_title || "Reported content"}
                   </h2>
-
                   {report.comment_body && (
-                    <p className="mt-2 rounded-xl bg-slate-50 p-3 text-sm leading-6 text-slate-600">
-                      “{report.comment_body}”
-                    </p>
+                    <blockquote className="mt-2 max-w-measure border-l border-rule-strong pl-3 text-sm text-ink-soft">
+                      {report.comment_body}
+                    </blockquote>
                   )}
-
                   {report.details && (
-                    <p className="mt-3 text-sm leading-6 text-slate-700">
-                      {report.details}
-                    </p>
+                    <p className="mt-2 max-w-measure text-sm">{report.details}</p>
                   )}
-
-                  <p className="mt-3 text-xs font-semibold text-slate-600">
-                    Reported by @{report.reporter_username} ·{" "}
-                    {new Date(report.created_at).toLocaleString()}
+                  <p className="meta mt-2">
+                    Reported by {report.reporter_username} ·{" "}
+                    {formatDateTime(report.created_at)}
                   </p>
-
                   {report.article_id && (
                     <Link
                       to={"/articles/" + report.article_id}
-                      className="mt-3 inline-block text-sm font-black text-indigo-600 hover:text-indigo-700"
+                      className="link mt-2 inline-block text-sm"
                     >
-                      Open article →
+                      Open article
                     </Link>
                   )}
                 </div>
@@ -242,7 +204,7 @@ function ReportsPanel({ reports, status, setStatus, updatingId, review }) {
                       type="button"
                       onClick={() => review(report.report_id, "resolved")}
                       disabled={updatingId === report.report_id}
-                      className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-black text-white transition hover:bg-emerald-700 disabled:opacity-60"
+                      className="btn btn-primary btn-sm"
                     >
                       Resolve
                     </button>
@@ -250,130 +212,144 @@ function ReportsPanel({ reports, status, setStatus, updatingId, review }) {
                       type="button"
                       onClick={() => review(report.report_id, "dismissed")}
                       disabled={updatingId === report.report_id}
-                      className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+                      className="btn btn-secondary btn-sm"
                     >
                       Dismiss
                     </button>
                   </div>
                 ) : (
-                  <span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-black uppercase tracking-wide text-slate-600">
-                    {report.status}
-                  </span>
+                  <p className="meta shrink-0 font-semibold">{humanize(report.status)}</p>
                 )}
-              </div>
-            </article>
+              </article>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   );
 }
 
+const COUNT_LABELS = {
+  users: "Members",
+  published_articles: "Published articles",
+  drafts: "Drafts",
+  comments: "Comments",
+  open_reports: "Open reports",
+  saved_articles: "Saved articles",
+  user_follows: "Member follows",
+  topic_follows: "Topic follows",
+  collections: "Collections",
+};
+
 function AnalyticsPanel({ analytics }) {
   if (!analytics) return null;
 
-  const countLabels = {
-    users: "Users",
-    published_articles: "Published",
-    drafts: "Drafts",
-    comments: "Comments",
-    open_reports: "Open reports",
-    saved_articles: "Saved",
-    user_follows: "User follows",
-    topic_follows: "Topic follows",
-    collections: "Collections",
-  };
-
   return (
-    <div className="mt-7 space-y-8">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {Object.entries(analytics.counts || {}).map(([key, value]) => (
-          <div
-            key={key}
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-          >
-            <p className="text-xs font-black uppercase tracking-wide text-slate-600">
-              {countLabels[key] || key}
-            </p>
-            <p className="mt-2 text-3xl font-black text-slate-950">{value}</p>
-          </div>
-        ))}
-      </div>
+    <div className="mt-6 grid gap-12 lg:grid-cols-3">
+      <section aria-labelledby="totals-heading">
+        <h2 id="totals-heading" className="section-title">
+          Totals
+        </h2>
+        <dl className="mt-1">
+          {Object.entries(analytics.counts || {}).map(([key, value]) => (
+            <div key={key} className="flex justify-between border-b border-rule py-2 text-sm">
+              <dt>{COUNT_LABELS[key] || humanize(key)}</dt>
+              <dd className="font-semibold tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-xl font-black text-slate-950">Active topics</h2>
-          <div className="mt-4 space-y-3">
+      <section aria-labelledby="topics-heading">
+        <h2 id="topics-heading" className="section-title">
+          Most active topics
+        </h2>
+        <table className="mt-1 w-full text-sm">
+          <thead>
+            <tr className="border-b border-rule text-left text-ink-muted">
+              <th scope="col" className="py-2 font-normal">Topic</th>
+              <th scope="col" className="py-2 text-right font-normal">Articles</th>
+              <th scope="col" className="py-2 text-right font-normal">Comments</th>
+            </tr>
+          </thead>
+          <tbody>
             {(analytics.top_topics || []).map((topic) => (
-              <div key={topic.slug} className="flex items-center justify-between gap-3">
-                <span className="font-black text-slate-800">#{topic.slug}</span>
-                <span className="text-sm font-semibold text-slate-500">
-                  {topic.articles} articles · {topic.comments} comments
-                </span>
-              </div>
+              <tr key={topic.slug} className="border-b border-rule">
+                <th scope="row" className="py-2 text-left font-semibold">
+                  {humanize(topic.slug)}
+                </th>
+                <td className="py-2 text-right tabular-nums">{topic.articles}</td>
+                <td className="py-2 text-right tabular-nums">{topic.comments}</td>
+              </tr>
             ))}
-          </div>
-        </section>
+          </tbody>
+        </table>
+      </section>
 
-        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-xl font-black text-slate-950">Active contributors</h2>
-          <div className="mt-4 space-y-3">
+      <section aria-labelledby="contributors-heading">
+        <h2 id="contributors-heading" className="section-title">
+          Most active members
+        </h2>
+        <table className="mt-1 w-full text-sm">
+          <thead>
+            <tr className="border-b border-rule text-left text-ink-muted">
+              <th scope="col" className="py-2 font-normal">Member</th>
+              <th scope="col" className="py-2 text-right font-normal">Score</th>
+            </tr>
+          </thead>
+          <tbody>
             {(analytics.active_users || []).map((user) => (
-              <Link
-                key={user.username}
-                to={"/users/" + user.username}
-                className="flex items-center justify-between gap-3 rounded-xl p-2 transition hover:bg-slate-50"
-              >
-                <span>
-                  <span className="block font-black text-slate-900">{user.name}</span>
-                  <span className="text-xs text-slate-600">@{user.username}</span>
-                </span>
-                <span className="text-sm font-black text-indigo-600">
-                  {user.contribution_score}
-                </span>
-              </Link>
+              <tr key={user.username} className="border-b border-rule">
+                <th scope="row" className="py-2 text-left font-normal">
+                  <Link to={"/users/" + user.username} className="font-semibold hover:underline">
+                    {user.name}
+                  </Link>
+                  <span className="meta block">{user.username}</span>
+                </th>
+                <td className="py-2 text-right tabular-nums">{user.contribution_score}</td>
+              </tr>
             ))}
-          </div>
-        </section>
-      </div>
+          </tbody>
+        </table>
+      </section>
     </div>
   );
 }
 
 function AuditPanel({ audit }) {
+  if (!audit.length) {
+    return (
+      <EmptyState className="mt-6" title="No moderation actions recorded yet" />
+    );
+  }
+
   return (
-    <div className="mt-7">
-      {audit.length ? (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="divide-y divide-slate-100">
-            {audit.map((item) => (
-              <div key={item.audit_id} className="p-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p className="font-black text-slate-900">
-                      {item.action.replaceAll("_", " ")}
-                    </p>
-                    <p className="mt-1 text-sm text-slate-500">
-                      {item.moderator_username
-                        ? "@" + item.moderator_username
-                        : "Deleted moderator"}{" "}
-                      · {item.target_type}
-                      {item.target_id ? " #" + item.target_id : ""}
-                    </p>
-                  </div>
-                  <time className="text-xs font-semibold text-slate-600">
-                    {new Date(item.created_at).toLocaleString()}
-                  </time>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
-          No moderation actions recorded yet.
-        </div>
-      )}
+    <div className="mt-6 overflow-x-auto">
+      <table className="w-full min-w-[36rem] text-sm">
+        <thead>
+          <tr className="border-b-2 border-ink text-left">
+            <th scope="col" className="py-2 font-semibold">Action</th>
+            <th scope="col" className="py-2 font-semibold">Moderator</th>
+            <th scope="col" className="py-2 font-semibold">Target</th>
+            <th scope="col" className="py-2 font-semibold">When</th>
+          </tr>
+        </thead>
+        <tbody>
+          {audit.map((item) => (
+            <tr key={item.audit_id} className="border-b border-rule">
+              <td className="py-2.5">{humanize(item.action)}</td>
+              <td className="py-2.5">{item.moderator_username || "Deleted moderator"}</td>
+              <td className="py-2.5">
+                {item.target_type}
+                {item.target_id ? " #" + item.target_id : ""}
+              </td>
+              <td className="py-2.5 text-ink-muted">
+                <time dateTime={item.created_at}>{formatDateTime(item.created_at)}</time>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

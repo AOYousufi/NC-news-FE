@@ -178,6 +178,10 @@ npm run budget
 npm run preview
 ```
 
+## Design system
+
+The visual system (colour tokens, type scale, layout, components and the reasoning behind them) is documented in [DESIGN.md](./DESIGN.md). Tokens live in `src/index.css` and are mapped to Tailwind in `tailwind.config.js`.
+
 ## Architecture notes
 
 Authentication tokens are stored in either `sessionStorage` or `localStorage` depending on the user's sign-in choice.

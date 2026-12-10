@@ -2,6 +2,7 @@ import { useContext, useState } from "react";
 import { Link } from "react-router-dom";
 import { UserContext } from "../../../../Context/userContext";
 import { addComment } from "../../../api/api";
+import Notice from "../../UI/Notice";
 
 function PostComment({ article_id, comments, setComments }) {
   const { loggedUser } = useContext(UserContext);
@@ -11,13 +12,16 @@ function PostComment({ article_id, comments, setComments }) {
 
   if (!loggedUser) {
     return (
-      <div className="rounded-2xl border border-indigo-100 bg-indigo-50 p-5 text-sm text-indigo-900">
-        Want to join the discussion?{" "}
-        <Link to="/login" className="font-black underline underline-offset-2">
-          Sign in
+      <p className="bg-shade px-4 py-3 text-sm text-ink-soft">
+        <Link to="/login" className="link">
+          Log in
         </Link>{" "}
-        to post a comment.
-      </div>
+        or{" "}
+        <Link to="/signup" className="link">
+          create an account
+        </Link>{" "}
+        to join the discussion.
+      </p>
     );
   }
 
@@ -46,43 +50,31 @@ function PostComment({ article_id, comments, setComments }) {
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-    >
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h2 className="font-black text-slate-950">Add a comment</h2>
-          <p className="text-sm text-slate-500">Posting as @{loggedUser.username}</p>
-        </div>
-      </div>
-
+    <form onSubmit={handleSubmit} className="max-w-measure">
+      <label htmlFor="new-comment" className="label">
+        Add a comment{" "}
+        <span className="font-normal text-ink-muted">
+          as {loggedUser.username}
+        </span>
+      </label>
       <textarea
+        id="new-comment"
         value={comment}
         onChange={(event) => setComment(event.target.value)}
-        placeholder="Share your thoughts..."
         rows="4"
         disabled={isSubmitting}
-        className="mt-4 w-full resize-y rounded-xl border border-slate-300 px-4 py-3 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
+        aria-describedby="new-comment-hint"
+        className="field mt-1 resize-y"
       />
-      <p className="mt-2 text-xs text-slate-500">
-        Tip: type <span className="font-black text-indigo-600">@username</span>{" "}
-        to notify another member.
-      </p>
 
-      {error && (
-        <p role="alert" className="mt-3 text-sm font-medium text-red-600">
-          {error}
+      {error && <Notice className="mt-3">{error}</Notice>}
+
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+        <p id="new-comment-hint" className="meta">
+          Type @username to notify another member.
         </p>
-      )}
-
-      <div className="mt-4 flex justify-end">
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-indigo-700 disabled:opacity-60"
-        >
-          {isSubmitting ? "Posting..." : "Post comment"}
+        <button type="submit" disabled={isSubmitting} className="btn btn-primary">
+          {isSubmitting ? "Posting…" : "Post comment"}
         </button>
       </div>
     </form>

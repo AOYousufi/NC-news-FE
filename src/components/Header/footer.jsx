@@ -1,54 +1,71 @@
 import { Link } from "react-router-dom";
 
+const linkClass = "text-ink-soft hover:text-ink hover:underline";
+
 function Footer() {
   return (
-    <footer className="border-t border-slate-200 bg-white">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1fr_auto_auto] md:items-start">
+    <footer className="mt-16 border-t-2 border-ink bg-shade">
+      <div className="page grid gap-8 py-10 md:grid-cols-[1fr_auto_auto] md:gap-16">
         <div>
-          <p className="font-black text-slate-900">
-            NC<span className="text-indigo-600">News</span>
-          </p>
-          <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
-            A full-stack community news project built with React, Express and
-            PostgreSQL.
+          <p className="font-serif text-2xl font-bold">NC News</p>
+          <p className="mt-2 max-w-sm text-sm text-ink-soft">
+            Community news and discussion. Stories, votes and comments come
+            from members of the site.
           </p>
         </div>
 
-        <nav className="flex flex-col gap-2 text-sm">
-          <p className="mb-1 font-black text-slate-900">Explore</p>
-          <Link to="/articles" className="text-slate-500 hover:text-slate-900">
-            Articles
-          </Link>
-          <Link to="/trending" className="text-slate-500 hover:text-slate-900">
-            Trending
-          </Link>
-          <Link to="/users" className="text-slate-500 hover:text-slate-900">
-            Community
-          </Link>
+        <nav aria-label="Footer sections" className="text-sm">
+          <h2 className="font-semibold">Read</h2>
+          <ul className="mt-3 space-y-2">
+            <li>
+              <Link to="/articles" className={linkClass}>
+                Latest
+              </Link>
+            </li>
+            <li>
+              <Link to="/trending" className={linkClass}>
+                Trending
+              </Link>
+            </li>
+            <li>
+              <Link to="/users" className={linkClass}>
+                Community
+              </Link>
+            </li>
+          </ul>
         </nav>
 
-        <nav className="flex flex-col gap-2 text-sm">
-          <p className="mb-1 font-black text-slate-900">Project</p>
-          <a
-            href="https://github.com/AOYousufi/NC-news-FE"
-            target="_blank"
-            rel="noreferrer"
-            className="text-slate-500 hover:text-slate-900"
-          >
-            Frontend source
-          </a>
-          <a
-            href="https://github.com/AOYousufi/NC-News-BE"
-            target="_blank"
-            rel="noreferrer"
-            className="text-slate-500 hover:text-slate-900"
-          >
-            Backend source
-          </a>
+        <nav aria-label="Project" className="text-sm">
+          <h2 className="font-semibold">Project</h2>
+          <ul className="mt-3 space-y-2">
+            <li>
+              <a
+                href="https://github.com/AOYousufi/NC-news-FE"
+                target="_blank"
+                rel="noreferrer"
+                className={linkClass}
+              >
+                Frontend source
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://github.com/AOYousufi/NC-News-BE"
+                target="_blank"
+                rel="noreferrer"
+                className={linkClass}
+              >
+                Backend source
+              </a>
+            </li>
+          </ul>
         </nav>
+      </div>
 
-        <p className="border-t border-slate-100 pt-6 text-xs text-slate-600 md:col-span-3">
-          © {new Date().getFullYear()} Ahmad Ozair Yousufi
+      <div className="border-t border-rule">
+        <p className="page py-5 text-meta text-ink-muted">
+          © {new Date().getFullYear()} Ahmad Ozair Yousufi · Built with React,
+          Express and PostgreSQL
         </p>
       </div>
     </footer>

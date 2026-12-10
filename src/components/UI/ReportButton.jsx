@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { createReport } from "../../api/api";
+import Notice from "./Notice";
 
 const REASONS = [
   ["spam", "Spam"],
@@ -16,6 +17,7 @@ function ReportButton({ targetType, targetId, compact = false }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const formId = useId();
 
   const submitReport = async (event) => {
     event.preventDefault();
@@ -41,52 +43,44 @@ function ReportButton({ targetType, targetId, compact = false }) {
   };
 
   return (
-    <div className={compact ? "relative" : "w-full sm:w-auto"}>
+    <>
       <button
         type="button"
+        aria-expanded={isOpen}
+        aria-controls={formId}
         onClick={() => {
           setIsOpen((current) => !current);
           setError("");
           setMessage("");
         }}
-        className={
-          compact
-            ? "rounded-lg px-3 py-2 text-xs font-bold text-slate-500 transition hover:bg-amber-50 hover:text-amber-700"
-            : "rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-black text-slate-600 transition hover:border-amber-300 hover:bg-amber-50 hover:text-amber-800"
-        }
+        className={"btn btn-sm " + (compact ? "btn-quiet" : "btn-secondary")}
       >
         Report
       </button>
 
       {message && (
-        <span className="ml-2 text-xs font-semibold text-emerald-700">
+        <span role="status" className="meta self-center text-agree">
           {message}
         </span>
       )}
 
       {isOpen && (
         <form
+          id={formId}
           onSubmit={submitReport}
-          className={
-            compact
-              ? "mt-2 w-72 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl"
-              : "mt-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:min-w-96"
-          }
+          className="order-last mt-1 basis-full rounded border border-rule bg-shade p-4 sm:max-w-md"
         >
-          <p className="text-sm font-black text-slate-900">Report this {targetType}</p>
-          <p className="mt-1 text-xs leading-5 text-slate-500">
-            Reports are reviewed by moderators. Choose the closest reason and add
-            context only when useful.
+          <p className="font-semibold">Report this {targetType}</p>
+          <p className="meta mt-1">
+            Moderators review every report. Choose the closest reason.
           </p>
 
-          <label className="mt-4 block">
-            <span className="text-xs font-black uppercase tracking-wide text-slate-600">
-              Reason
-            </span>
+          <label className="label mt-4">
+            Reason
             <select
               value={reason}
               onChange={(event) => setReason(event.target.value)}
-              className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
+              className="field mt-1 text-sm"
             >
               {REASONS.map(([value, label]) => (
                 <option key={value} value={value}>
@@ -96,45 +90,34 @@ function ReportButton({ targetType, targetId, compact = false }) {
             </select>
           </label>
 
-          <label className="mt-3 block">
-            <span className="text-xs font-black uppercase tracking-wide text-slate-600">
-              Details <span className="font-medium text-slate-600">(optional)</span>
-            </span>
+          <label className="label mt-3">
+            Details <span className="font-normal text-ink-muted">(optional)</span>
             <textarea
               value={details}
               onChange={(event) => setDetails(event.target.value)}
               maxLength={1000}
               rows={3}
-              placeholder="What should the moderator know?"
-              className="mt-2 w-full resize-y rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
+              className="field mt-1 resize-y text-sm"
             />
           </label>
 
-          {error && (
-            <p role="alert" className="mt-3 text-sm font-semibold text-rose-700">
-              {error}
-            </p>
-          )}
+          {error && <Notice className="mt-3">{error}</Notice>}
 
           <div className="mt-4 flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="rounded-lg px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100"
+              className="btn btn-secondary btn-sm"
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="rounded-lg bg-slate-900 px-3 py-2 text-xs font-black text-white disabled:opacity-60"
-            >
-              {isSubmitting ? "Submitting..." : "Submit report"}
+            <button type="submit" disabled={isSubmitting} className="btn btn-primary btn-sm">
+              {isSubmitting ? "Submitting…" : "Submit report"}
             </button>
           </div>
         </form>
       )}
-    </div>
+    </>
   );
 }
 
